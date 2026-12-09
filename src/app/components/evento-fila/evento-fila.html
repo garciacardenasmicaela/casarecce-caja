@@ -1,0 +1,64 @@
+<span class="h num">
+  @if (conFecha()) {
+    {{ fecha() }}<br /><small>{{ hora() }}</small>
+  } @else {
+    {{ hora() }}
+  }
+</span>
+@let e = evento();
+@switch (e.tipo) {
+  @case ('venta') {
+    <span>
+      @if (e.anulada) {
+        <span class="et-tipo t-anul">Anulada</span>
+      } @else if (etiquetaVenta()) {
+        <span class="et-tipo t-venta">Venta</span>
+      }
+      @if (e.origen === 'web') {
+        <span class="et-tipo t-web">Web</span>
+      }
+      @if (e.saldo) {
+        <span class="et-tipo t-compra">Seña · {{ e.cliente }}</span>
+      }
+      {{ items(e) }}<br />
+      <span class="muted"
+        >{{ medioTxt(e) }}
+        @if (e.desc) {
+          · descuento {{ e.desc }}%
+        }
+        @if (e.anulada) {
+          · {{ e.anulada.motivo }}
+        }
+      </span>
+      <ng-content />
+    </span>
+    <b class="pos num">+ <app-pesos [v]="e.total" /></b>
+  }
+  @case ('cobro') {
+    <span
+      ><span class="et-tipo t-cobro">Cobro de saldo</span> {{ e.cliente }}<br /><span class="muted">{{ medioTxt(e) }}</span></span
+    >
+    <b class="pos num">+ <app-pesos [v]="cobrado(e)" /></b>
+  }
+  @case ('prod') {
+    <span><span class="et-tipo t-prod">Producción</span> {{ e.unidades }} × {{ nombre(e) }}</span>
+    <b class="neg num">− <app-pesos [v]="e.costo" /></b>
+  }
+  @case ('compra') {
+    <span><span class="et-tipo t-compra">Compra</span> {{ insumo(e) }}</span>
+    <b class="neg num">− <app-pesos [v]="e.monto" /></b>
+  }
+  @case ('merma') {
+    <span
+      ><span class="et-tipo t-imp">Baja</span> {{ e.cant }} × {{ nombre(e) }}<br /><span class="muted">{{ e.motivo }}</span></span
+    >
+    <b class="neg num">− <app-pesos [v]="e.costo" /></b>
+  }
+  @default {
+    <span
+      ><span class="et-tipo t-imp">Imprevisto</span> {{ insumo(e) }}<br /><span class="muted">{{ e.motivo }}</span></span
+    >
+    <b class="neg num">− <app-pesos [v]="e.costo" /></b>
+  }
+}
+<ng-content select=".fila-x" />

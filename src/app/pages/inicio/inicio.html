@@ -1,0 +1,73 @@
+<div class="titulo-pag">
+  <h1>{{ saludo() }}, {{ nombre() }}</h1>
+</div>
+
+<div class="inicio-botones">
+  <button
+    type="button"
+    class="gran-btn rojo"
+    [routerLink]="['/caja']"
+    [queryParams]="{ vista: 'cobrar' }"
+    app-boton-grande
+    icono="caja"
+    titulo="Cobrar"
+    detalle="Armar una venta nueva"
+  ></button>
+  @if (sesion.esDueno()) {
+    <button
+      type="button"
+      class="gran-btn"
+      routerLink="/produccion"
+      app-boton-grande
+      icono="prod"
+      titulo="Producir"
+      detalle="Ver si alcanza la mercadería"
+    ></button>
+  }
+  <button
+    type="button"
+    class="gran-btn"
+    (click)="verHoy()"
+    app-boton-grande
+    icono="hist"
+    titulo="Ver cómo vengo hoy"
+    detalle="Ventas y total del día"
+  ></button>
+</div>
+
+<div class="kpis kpis3" style="margin-bottom: 1.4rem">
+  <div class="kpi" app-kpi-card etiqueta="Vendido hoy" [valor]="vendidoHoy()" [detalle]="cantVentas()"></div>
+  <div class="kpi" app-kpi-card etiqueta="Efectivo cobrado hoy" [valor]="efectivoHoy()" detalle="sin contar el fondo inicial"></div>
+  @if (sesion.esDueno()) {
+    <div
+      class="kpi ganancia"
+      app-kpi-card
+      etiqueta="Efectivo que debería haber en el cajón"
+      [valor]="efectivoCajon()"
+      [detalle]="datos.retiradoHoy() ? 'fondo + efectivo cobrado − retiros' : 'fondo inicial + efectivo cobrado'"
+    ></div>
+  }
+</div>
+
+<h2 style="margin-bottom: 0.7rem">Avisos</h2>
+@for (a of avisosVisibles(); track a.html) {
+  <div app-aviso-card [aviso]="a" [borrable]="true" (borrar)="borrarAviso(a)"></div>
+} @empty {
+  <div app-aviso-card [aviso]="{ tipo: 'ok', icono: 'check', html: '<b>Todo en orden.</b> No hay nada pendiente.' }"></div>
+}
+@if (pendientes().length > 2 || nBorrados()) {
+  <div class="fila" style="justify-content: center; margin-top: 0.4rem">
+    @if (pendientes().length > 2) {
+      <button type="button" class="btn btn-suave" (click)="verTodos.set(!verTodos())">
+        {{ verTodos() ? 'Ver menos' : 'Ver más (' + (pendientes().length - 2) + ' más)' }}
+      </button>
+    }
+    @if (nBorrados()) {
+      <button type="button" class="btn btn-suave" (click)="mostrarBorrados()">
+        Volver a mostrar {{ nBorrados() === 1 ? 'el aviso borrado' : 'los ' + nBorrados() + ' avisos borrados' }}
+      </button>
+    }
+  </div>
+}
+
+<app-tutorial titulo="Cómo usar el inicio" [pasos]="tutorial" />

@@ -1,0 +1,12 @@
+<h2>Descuento personal</h2>
+<form [formGroup]="f" (ngSubmit)="aplicar()" novalidate>
+  <label class="campo"
+    >Porcentaje a descontar (%)<small>Entre 1 y 100</small>
+    <input class="in num" formControlName="pct" inputmode="numeric" placeholder="Ej: 12" aria-describedby="err-pct" />
+    <app-error-campo id="err-pct" [control]="f.controls.pct" />
+  </label>
+  <div class="pie">
+    <button type="button" class="btn btn-suave" (click)="ui.cerrar()">Cancelar</button>
+    <button class="btn btn-red" type="submit" [disabled]="ui.ocupado()"><app-icono nombre="check" />Aplicar</button>
+  </div>
+</form>

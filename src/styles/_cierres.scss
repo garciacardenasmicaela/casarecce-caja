@@ -1,0 +1,10 @@
+.cierre{border:1px solid #E8E7EE;border-radius:12px;padding:.9rem 1.1rem;margin-bottom:1rem;background:#fff}
+.cierre.ok{border-left:4px solid var(--verde)}
+.cierre.abierto{border-left:4px solid #B8B5C4;background:#FAFAFC}
+.cierre-cab{display:flex;align-items:center;gap:.8rem}
+.cierre-cab svg{flex:none;width:1.4em;height:1.4em}
+.cierre.ok .cierre-cab>svg{color:var(--verde)}
+.cierre-cab b{display:block;font-weight:600}
+.cierre-cab span{color:var(--ink-soft);font-size:.92rem}
+.cierre-grid{display:flex;gap:.6rem 2rem;flex-wrap:wrap;margin-top:.7rem;padding-top:.7rem;border-top:1px solid #EFEEF3}
+.cierre-grid small{display:block;color:var(--ink-soft);font-size:.82rem}

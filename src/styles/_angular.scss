@@ -1,0 +1,12 @@
+/* Ajustes para que los componentes de Angular no cambien el diseño.
+   Cada componente agrega una etiqueta propia (<app-...>): estas reglas
+   hacen que esa etiqueta no ocupe lugar ni rompa las grillas. */
+app-icono{display:inline-flex;flex:none;line-height:0}
+app-icono svg.i{display:block}
+app-root, app-shell{display:contents}
+/* Estas etiquetas solo agrupan: el diseño se arma con lo que tienen adentro. */
+app-iconos-sprite, app-menu-lateral, app-barra-superior, app-tutorial, app-estado-vacio, app-modal, app-aviso-flotante, app-inicio, app-caja, app-stock, app-recetas, app-produccion, app-historial, app-mas, app-cobrar, app-ventas-hoy{display:contents}
+app-pendientes, app-arqueo, app-chip-fondo, app-lista-compras, app-cierre-periodo, app-resumen-periodo, app-movimientos, app-por-producto, app-login, app-conectar{display:contents}
+/* Ventanas: el componente del formulario no debe agregar espacio. */
+app-anular-venta, app-aviso-costos, app-cierre-auto, app-cobrar-saldo, app-form-baja, app-form-compra, app-form-descuento, app-form-fondo, app-form-imprevisto, app-form-insumo, app-form-producto, app-form-receta, app-form-sumar-producto, app-ver-receta, app-ver-ticket{display:contents}
+app-error-campo{display:contents}

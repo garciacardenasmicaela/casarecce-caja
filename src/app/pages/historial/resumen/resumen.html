@@ -1,0 +1,70 @@
+<app-cierre-periodo />
+@if (h.comparacion(); as c) {
+  <p class="comparacion" [class.sube]="c.sube" [class.baja]="!c.sube"><app-icono [nombre]="c.sube ? 'subir' : 'bajar'" />{{ c.texto }}</p>
+}
+<div class="kpis kpis3">
+  <div class="kpi" app-kpi-card etiqueta="Vendiste" [valor]="vendiste()" [detalle]="cantVentas()"></div>
+  <div class="kpi" app-kpi-card etiqueta="Gastaste en mercadería" [valor]="gastaste()" [detalle]="pctGasto()"></div>
+  <div class="kpi ganancia" app-kpi-card etiqueta="Ganancia" [valor]="ganancia()" detalle="vendido menos lo que costó fabricarlo"></div>
+</div>
+<div class="mini-kpis">
+  <div>
+    <small>Costo de lo vendido</small><b class="num"><app-pesos [v]="R().costoVendido" /></b>
+  </div>
+  <div>
+    <small>Se fabricó</small><b class="num"><app-pesos [v]="R().produccion" /></b><span class="muted"> · {{ unidadesProd() }} u.</span>
+  </div>
+  <div>
+    <small>Pérdidas e imprevistos</small><b class="num"><app-pesos [v]="R().imprevistos" /></b>
+  </div>
+  @if (R().pendiente > 0) {
+    <div>
+      <small>Falta cobrar (señas)</small><b class="num"><app-pesos [v]="R().pendiente" /></b>
+    </div>
+  }
+  @if (R().web > 0) {
+    <div>
+      <small>Vendido por la web</small><b class="num"><app-pesos [v]="R().web" /></b>
+    </div>
+  }
+</div>
+<div class="grid-h">
+  <div class="card">
+    <div class="fila fila-sb">
+      <h2>Ventas y gastos</h2>
+      <div class="leyenda">
+        <span><i style="background: var(--rojo)"></i>Vendido</span><span><i style="background: var(--carbon)"></i>Gastado</span>
+      </div>
+    </div>
+    <div class="grafico" role="img" aria-label="Gráfico de ventas y gastos">
+      @for (b of barras(); track $index) {
+        <div class="col">
+          <div class="pares">
+            <div class="b v" [style.height.%]="b.hv" [title]="'Vendido ' + pesos(b.v)"></div>
+            <div class="b g" [style.height.%]="b.hg" [title]="'Gastado ' + pesos(b.g)"></div>
+          </div>
+          <span>{{ b.l }}</span>
+        </div>
+      }
+    </div>
+  </div>
+  <div class="card">
+    <h2 style="margin-bottom: 0.6rem">Lo que más se vendió</h2>
+    @if (top().length) {
+      <ol class="top">
+        @for (x of top(); track x.p!.id; let k = $index) {
+          <li>
+            <span class="pos-n">{{ k + 1 }}</span><span class="tn"
+              >{{ x.p!.nombre }}<small>{{ x.vend }} u.</small></span
+            ><b class="num"><app-pesos [v]="x.ventas" /></b>
+          </li>
+        }
+      </ol>
+    } @else {
+      <p class="muted">Todavía no hay ventas en este período.</p>
+    }
+    <button type="button" class="btn btn-suave btn-sm" style="margin-top: 0.8rem" (click)="h.vista.set('prods')">
+      Ver todos los productos
+    </button>
+  </div>
+</div>

@@ -1,0 +1,9 @@
+/* Estilos propios de este componente (Angular los encapsula: no afectan a otras pantallas). */
+@media (max-width:700px){
+  :host{min-height:92px}
+}
+:host{display:flex;align-items:center;gap:1rem;min-height:110px;padding:1.2rem 1.4rem;border-radius:16px;border:1px solid #E1E0E8;background:#fff;text-align:left;box-shadow:var(--sombra);font-size:1.25rem;font-weight:600}
+:host small{display:block;font-weight:400;font-size:.92rem;color:var(--ink-soft);margin-top:.15rem}
+:host(.rojo){background:var(--rojo);border-color:var(--rojo);color:#fff}
+:host(.rojo) small{color:rgba(255,255,255,.85)}
+:host(:hover){transform:translateY(-1px)}

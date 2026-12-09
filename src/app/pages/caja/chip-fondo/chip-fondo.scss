@@ -1,0 +1,3 @@
+/* Estilos propios de este componente (Angular los encapsula: no afectan a otras pantallas). */
+.chip-fondo{display:inline-flex;align-items:center;gap:.6rem;background:#fff;border:1px solid #E1E0E8;border-radius:10px;padding:.3rem .5rem .3rem .9rem;font-size:.92rem;margin-bottom:.9rem}
+.chip-fondo.falta{border-color:var(--ambar);background:var(--ambar-100);color:var(--ambar)}

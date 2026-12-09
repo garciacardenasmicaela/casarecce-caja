@@ -1,0 +1,14 @@
+<div class="pad-puntos" [attr.aria-label]="buf().length + ' de 4 números'">
+  @for (k of [0, 1, 2, 3]; track k) {
+    <i [class.on]="k < buf().length"></i>
+  }
+</div>
+<div class="pad-err" role="alert">{{ revisando() ? 'Revisando…' : error() }}</div>
+<div class="pad">
+  @for (d of numeros; track d) {
+    <button type="button" (click)="tocar('' + d)">{{ d }}</button>
+  }
+  <span></span>
+  <button type="button" (click)="tocar('0')">0</button>
+  <button type="button" (click)="tocar('b')" aria-label="Borrar">⌫</button>
+</div>

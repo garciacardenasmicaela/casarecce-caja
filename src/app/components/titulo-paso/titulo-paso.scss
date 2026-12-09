@@ -1,0 +1,4 @@
+/* Estilos propios de este componente (Angular los encapsula: no afectan a otras pantallas). */
+:host{display:flex;align-items:center;gap:.7rem;font-size:1.25rem;margin:0 0 .8rem;color:var(--carbon);font-family:var(--font-display)}
+.paso-n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--rojo);color:#fff;display:grid;place-items:center;font-size:1.05rem;font-weight:700}
+:host{font-weight:700}

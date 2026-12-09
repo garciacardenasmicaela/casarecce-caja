@@ -1,0 +1,9 @@
+.ticket-papel{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;background:#fff;border:1px dashed #C9C7D2;border-radius:8px;padding:1rem;max-width:340px;margin:0 auto .8rem}
+.ticket-papel hr{border:0;border-top:1px dashed #999;margin:.5rem 0}
+.ticket-papel .l{display:flex;justify-content:space-between;gap:.6rem}
+.ticket-papel .c{text-align:center}
+@media print{
+  body.imprimiendo *{visibility:hidden!important}
+  body.imprimiendo .print-target, body.imprimiendo .print-target *{visibility:visible!important}
+  body.imprimiendo .print-target{position:absolute!important;left:0;top:0;width:100%;max-width:none;border:0}
+}

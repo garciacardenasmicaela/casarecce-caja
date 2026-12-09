@@ -1,0 +1,45 @@
+/* Estilos propios de este componente (Angular los encapsula: no afectan a otras pantallas). */
+.hbarra{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:.7rem 1.2rem;align-items:center;justify-content:space-between;background:#fff;border:1px solid #E8E7EE;border-radius:14px;padding:.7rem .9rem;box-shadow:var(--sombra);margin-bottom:1rem}
+.hnav{flex:1;justify-content:center;min-width:260px}
+.hetiqueta{text-align:center;min-width:0}
+.hetiqueta b{font-family:var(--font-display);font-size:1.25rem;font-weight:800;color:var(--carbon)}
+.hfecha{display:flex;gap:.5rem;align-items:center}
+.hfecha .in{min-height:40px;width:auto;min-width:130px}
+.hsub{display:flex;gap:.3rem;border-bottom:2px solid #E8E7EE;margin-bottom:1rem;overflow-x:auto}
+.hsub button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:.7rem 1.1rem;font-size:1.05rem;color:var(--ink-soft);cursor:pointer;white-space:nowrap}
+.hsub button[aria-selected="true"]{color:var(--carbon);font-weight:700;border-bottom-color:var(--rojo)}
+.hsub .n{margin-left:.4rem;background:#ECEBF1;border-radius:999px;padding:.05rem .55rem;font-size:.82rem;font-weight:600}
+@media(max-width:900px){
+  .hnav{order:3;flex-basis:100%}
+}
+@media(max-width:700px){
+  .hbarra{position:static;padding:.6rem}
+  .hbarra>*{min-width:0;max-width:100%}
+  .hbarra .pestanas{display:flex;width:100%}
+  .hbarra .pestanas button{flex:1;padding:0 .3rem}
+  .hnav{min-width:0;flex-basis:100%}
+  .hetiqueta b{font-size:1.05rem}
+  .hfecha{width:100%}
+  .hfecha .in{flex:1;min-width:0}
+}
+.hsub button{font-weight:600}
+@media (max-width:700px){
+  .hbarra{padding:.6rem;gap:.5rem}
+  .hnav{min-width:0}
+  .hfecha{flex-wrap:wrap}
+  .hfecha .in{min-width:0;flex:1 1 140px}
+  .hsub button{padding:.6rem .7rem;font-size:.98rem;white-space:nowrap;flex:1 1 auto}
+  .hsub{flex-wrap:wrap;overflow:visible}
+}
+@media (max-width:700px){
+  .hbarra .pestanas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;width:100%}
+  .hbarra .pestanas button{white-space:normal;min-height:52px;line-height:1.1}
+}
+.hnav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.6rem;align-items:center;margin:.4rem 0 .6rem}
+.hnav .hnav-b{min-height:46px;padding:0 1rem;white-space:nowrap}
+.hnav .hetiqueta{text-align:center;min-width:0}
+.hnav .hetiqueta b{font-size:1.1rem;display:block;overflow-wrap:anywhere}
+@media (max-width:600px){
+  .hnav{grid-template-columns:1fr 1fr}
+  .hnav .hetiqueta{grid-column:1/-1;order:-1}
+}

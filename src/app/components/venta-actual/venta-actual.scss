@@ -1,0 +1,47 @@
+/* Estilos propios de este componente (Angular los encapsula: no afectan a otras pantallas). */
+:host{position:sticky;top:12px}
+.lineas{display:grid;gap:.1rem;max-height:300px;overflow:auto;margin:.4rem 0}
+.linea{display:grid;grid-template-columns:1fr auto;gap:.2rem .6rem;border-bottom:1px dashed var(--beige)}
+.linea .n{line-height:1.2;font-size:.97rem}
+.linea .t{font-weight:700;text-align:right}
+.cant{display:inline-flex;align-items:center;gap:.25rem}
+.cant button{border-radius:50%;border:2px solid var(--beige);background:var(--papel);display:grid;place-items:center;width:34px;height:34px;min-height:48px}
+.cant b{min-width:2.2ch;text-align:center}
+.sumas{display:grid;gap:.3rem;margin:.9rem 0;font-size:.97rem}
+.sumas .r{display:flex;justify-content:space-between;gap:1rem}
+.sumas .desc{color:var(--verde);font-weight:600}
+.sumas .rec{color:var(--ambar);font-weight:600}
+.total{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;background:var(--carbon);color:var(--crema);border-radius:12px}
+.total b{line-height:1;letter-spacing:-.01em}
+.vuelto{margin-top:.8rem;display:grid;gap:.6rem}
+.vuelto-res{display:flex;justify-content:space-between;align-items:baseline;padding:.8rem 1.1rem;background:var(--verde-100);color:var(--verde);border-radius:10px}
+.vuelto-res.falta{background:var(--rojo-100);color:var(--rojo-700)}
+.billetes{display:flex;gap:.4rem;flex-wrap:wrap}
+.billetes button{border:2px solid var(--beige);background:var(--papel);border-radius:9px;min-height:52px}
+.descuento-box{border:2px dashed var(--beige);padding:.8rem;border-radius:10px}
+.linea{padding:.6rem 0}
+.cant button{border-width:1px;border-color:#D4D3DC;min-width:48px}
+.total{padding:.85rem 1.1rem}
+.total span{font-size:.8rem;letter-spacing:.08em;font-weight:500;opacity:.8}
+.total b{font-weight:600}
+.vuelto-res b{font-weight:600}
+.billetes button{border-width:1px;border-color:#D4D3DC;font-weight:500;padding:0 1rem}
+.descuento-box{border-width:1px}
+.lineas .linea .n{font-size:1.05rem}
+.cant b{font-size:1.3rem}
+.total b{font-size:2.4rem}
+.billetes button{font-size:1.05rem}
+.vuelto-res b{font-size:2.2rem}
+.total b, .vuelto-res b{font-family:var(--font);font-weight:800;font-variant-numeric:tabular-nums lining-nums}
+.linea .n{font-weight:600}
+@media (max-width:700px){
+  :host{padding:1rem}
+}
+.toggles{display:flex;gap:.5rem;flex-wrap:wrap;margin:.7rem 0 0}
+.toggles .chip{min-height:36px;font-size:.9rem}
+@media (max-width:1000px){
+  :host{position:static}
+}
+@media (max-width:700px){
+  .total b{font-size:2rem}
+}

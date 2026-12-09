@@ -1,0 +1,21 @@
+<div id="login">
+  <form class="login-card" [formGroup]="f" (ngSubmit)="conectar()" novalidate>
+    <svg class="mono" aria-hidden="true"><use href="#mono" /></svg>
+    <h1>Conectar esta computadora</h1>
+    <p class="muted">Se hace una sola vez. Usá la cuenta del local (email y contraseña).</p>
+    <label class="campo" style="text-align: left"
+      >Email
+      <input class="in" formControlName="email" type="email" autocomplete="username" aria-describedby="err-email" />
+      <app-error-campo id="err-email" [control]="f.controls.email" />
+    </label>
+    <label class="campo" style="text-align: left"
+      >Contraseña
+      <input class="in" formControlName="clave" type="password" autocomplete="current-password" aria-describedby="err-clave" />
+      <app-error-campo id="err-clave" [control]="f.controls.clave" />
+    </label>
+    <div class="pad-err" role="alert">{{ error() }}</div>
+    <button class="btn btn-red" type="submit" [disabled]="enviando()">
+      <app-icono nombre="check" />{{ enviando() ? 'Conectando…' : 'Conectar' }}
+    </button>
+  </form>
+</div>

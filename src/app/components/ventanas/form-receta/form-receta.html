@@ -1,0 +1,114 @@
+<h2>{{ receta() ? 'Editar receta' : 'Nueva receta' }}</h2>
+<form [formGroup]="f" (ngSubmit)="guardar()" novalidate>
+  @if (!receta()) {
+    <fieldset class="tipo-receta">
+      <legend class="sr-only">¿Qué se hace con esta receta?</legend>
+      <label class="radio"><input type="radio" formControlName="tipo" value="producto" /> Un producto para vender</label>
+      <label class="radio"
+        ><input type="radio" formControlName="tipo" value="preparacion" /> Una preparación propia (masa, salsa…) que se usa en otras
+        recetas</label
+      >
+    </fieldset>
+  }
+  <div class="form-grid">
+    <label class="campo full"
+      >{{ esPrep() ? 'Nombre de la preparación' : 'Nombre del producto' }}
+      <input
+        class="in"
+        formControlName="nombre"
+        [placeholder]="esPrep() ? 'Ej: Masa de ravioles' : 'Ej: Ñoquis de papa'"
+        aria-describedby="err-nombre"
+      />
+      <app-error-campo id="err-nombre" [control]="f.controls.nombre" />
+    </label>
+    <label class="campo"
+      >{{ esPrep() ? '¿Cuánto sale de una tanda?' : '¿Cuántas unidades salen de una tanda?' }}
+      <input
+        class="in num"
+        formControlName="rinde"
+        [attr.inputmode]="esPrep() ? 'decimal' : 'numeric'"
+        [placeholder]="esPrep() ? 'Ej: 12,2' : 'Ej: 10'"
+        aria-describedby="err-rinde"
+      />
+      <app-error-campo id="err-rinde" [control]="f.controls.rinde" />
+    </label>
+    @if (esPrep()) {
+      <label class="campo"
+        >Se mide en
+        <select class="in" formControlName="unidadPrep">
+          <option value="kg">Kilos (kg)</option>
+          <option value="l">Litros (l)</option>
+          <option value="u">Unidades</option>
+        </select>
+      </label>
+    } @else {
+      <label class="campo"
+        >Se vende por
+        <input class="in" formControlName="unidad" placeholder="Ej: caja, pote" />
+      </label>
+      @if (!receta()) {
+        <label class="campo"
+          >Tipo de producto
+          <select class="in" formControlName="categoria">
+            @for (c of categorias; track c[0]) {
+              <option [value]="c[0]">{{ c[1] }}</option>
+            }
+          </select>
+        </label>
+      }
+      <label class="campo full"
+        >Precio de venta de 1 unidad ($)
+        <input class="in num" formControlName="precio" inputmode="numeric" placeholder="Ej: 8.400" aria-describedby="err-precio" />
+        <small class="muted">Si todavía no tiene precio, dejalo vacío: no se vende ni aparece en la web hasta que se lo pongas.</small>
+        <app-error-campo id="err-precio" [control]="f.controls.precio" />
+      </label>
+    }
+  </div>
+
+  <h3 style="margin: 1.1rem 0 0.5rem">¿Qué lleva una tanda?</h3>
+  <div formArrayName="ing">
+    @for (fila of f.controls.ing.controls; track fila; let k = $index) {
+      <div class="ing-fila" [formGroupName]="k">
+        <select class="in" formControlName="insumo" [attr.aria-label]="'Ingrediente ' + (k + 1)">
+          @for (x of ingredientes(); track x.id) {
+            <option [value]="x.id">{{ x.nombre }}</option>
+          }
+        </select>
+        <input
+          class="in num"
+          formControlName="cantidad"
+          inputmode="decimal"
+          [placeholder]="'Cantidad (' + unidadDe(fila.controls.insumo.value) + ')'"
+          [attr.aria-label]="'Cantidad del ingrediente ' + (k + 1)"
+        />
+        <button type="button" class="icono-btn" aria-label="Quitar ingrediente" (click)="quitarIngrediente(k)">
+          <app-icono nombre="trash" />
+        </button>
+      </div>
+      <app-error-campo [control]="fila.controls.cantidad" />
+    }
+  </div>
+  <app-error-campo [control]="f.controls.ing" />
+  <button type="button" class="btn btn-suave btn-sm" (click)="agregarIngrediente()"><app-icono nombre="mas" />Agregar ingrediente</button>
+
+  <div class="card" style="margin-top: 1rem; background: var(--beige-200); border: 0">
+    <div class="dato">
+      <span>Cuesta una tanda</span><b class="num"><app-pesos [v]="costoTanda()" /></b>
+    </div>
+    <div class="dato" [style.border]="esPrep() ? '0' : null">
+      <span>{{
+        esPrep() ? 'Cuesta 1 ' + (f.controls.unidadPrep.value === 'u' ? 'unidad' : f.controls.unidadPrep.value) : 'Cuesta fabricar 1 unidad'
+      }}</span><b class="num"><app-pesos [v]="costoUnidad()" /></b>
+    </div>
+    @if (!esPrep()) {
+      <div class="dato" style="border: 0">
+        <span>Ganás por unidad</span
+        ><b class="num" [class.pos]="ganancia() >= 0" [class.neg]="ganancia() < 0"><app-pesos [v]="ganancia()" /></b>
+      </div>
+    }
+  </div>
+  <div class="pie">
+    <button type="button" class="btn btn-suave" (click)="ui.cerrar()">Cancelar</button>
+    <button class="btn btn-red" type="submit" [disabled]="ui.ocupado()"><app-icono nombre="check" />Guardar receta</button>
+  </div>
+</form>

@@ -1,0 +1,50 @@
+<h2>Ticket</h2>
+<div class="ticket-papel" #papel>
+  <div class="c"><b>CASARECCE</b><br />Dulces &amp; Pastas</div>
+  <hr />
+  <div>{{ fecha() }}</div>
+  <div>Ticket N° {{ numero() }}</div>
+  <hr />
+  @for (i of e().items; track i.pid) {
+    <div class="l">
+      <span>{{ i.cant }} x {{ i.nombre ?? nombreProd(i.pid) }}</span
+      ><span><app-pesos [v]="i.precio * i.cant" /></span>
+    </div>
+  }
+  <hr />
+  @if (e().desc) {
+    <div class="l">
+      <span>Descuento {{ e().desc }}%</span><span>- <app-pesos [v]="descuento()" /></span>
+    </div>
+  }
+  @if (recargo() > 0) {
+    <div class="l">
+      <span>Recargo tarjeta</span><span>+ <app-pesos [v]="recargo()" /></span>
+    </div>
+  }
+  <div class="l">
+    <b>TOTAL</b><b><app-pesos [v]="e().total" /></b>
+  </div>
+  @for (p of pagos(); track p.medio) {
+    <div class="l">
+      <span>{{ nombreMedio(p.medio) }}</span><span><app-pesos [v]="p.monto" /></span>
+    </div>
+  }
+  @if (e().saldo) {
+    <div class="l">
+      <span>Saldo a cobrar</span><span><app-pesos [v]="e().saldo" /></span>
+    </div>
+    <div>A nombre de {{ e().cliente }}</div>
+  }
+  <hr />
+  <div class="c">¡Gracias por tu compra!</div>
+</div>
+<label class="campo"
+  >WhatsApp del cliente (opcional)
+  <input class="in" inputmode="tel" autocomplete="tel" placeholder="Ej: 381 555 1234" [formControl]="tel" />
+</label>
+<div class="pie">
+  <button type="button" class="btn btn-suave" (click)="ui.cerrar()">Cerrar</button>
+  <button type="button" class="btn btn-suave" (click)="imprimir()"><app-icono nombre="print" />Imprimir</button>
+  <button type="button" class="btn btn-red" (click)="whatsapp()"><app-icono nombre="wa" />Enviar por WhatsApp</button>
+</div>

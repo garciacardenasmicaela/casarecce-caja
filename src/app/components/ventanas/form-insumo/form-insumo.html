@@ -1,0 +1,38 @@
+<h2>{{ insumo() ? 'Editar mercadería' : 'Agregar mercadería' }}</h2>
+<form [formGroup]="f" (ngSubmit)="guardar()" novalidate>
+  <div class="form-grid">
+    <label class="campo full"
+      >Nombre
+      <input class="in" formControlName="nombre" placeholder="Ej: Harina 0000" aria-describedby="err-nombre" />
+      <app-error-campo id="err-nombre" [control]="f.controls.nombre" />
+    </label>
+    <label class="campo"
+      >Se mide en
+      <select class="in" formControlName="unidad">
+        @for (u of unidades; track u[0]) {
+          <option [value]="u[0]">{{ u[1] }}</option>
+        }
+      </select>
+    </label>
+    <label class="campo"
+      >Cantidad que tenés
+      <input class="in num" formControlName="stock" inputmode="decimal" placeholder="Ej: 20" aria-describedby="err-stock" />
+      <app-error-campo id="err-stock" [control]="f.controls.stock" />
+    </label>
+    <label class="campo"
+      >{{ insumo() ? 'Costo por unidad ($)' : 'Precio que pagaste en total ($)' }}
+      <small>{{ insumo() ? 'Lo que cuesta 1 kg, 1 litro o 1 unidad' : 'El sistema calcula solo el costo de cada kilo' }}</small>
+      <input class="in num" formControlName="precio" inputmode="decimal" placeholder="Ej: 22.000" aria-describedby="err-precio" />
+      <app-error-campo id="err-precio" [control]="f.controls.precio" />
+    </label>
+    <label class="campo"
+      >Avisarme cuando quede menos de<small>Para no quedarte sin nada</small>
+      <input class="in num" formControlName="min" inputmode="decimal" placeholder="Ej: 5" aria-describedby="err-min" />
+      <app-error-campo id="err-min" [control]="f.controls.min" />
+    </label>
+  </div>
+  <div class="pie">
+    <button type="button" class="btn btn-suave" (click)="ui.cerrar()">Cancelar</button>
+    <button class="btn btn-red" type="submit" [disabled]="ui.ocupado()"><app-icono nombre="check" />Guardar</button>
+  </div>
+</form>

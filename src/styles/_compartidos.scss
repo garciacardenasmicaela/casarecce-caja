@@ -1,0 +1,58 @@
+/* ==========================================================================
+   Reglas que no pueden ir dentro de un solo componente:
+   - los íconos (<svg> los dibuja app-icono, que es otro componente),
+   - los avisos (los usa el componente app-aviso-card y también el marco),
+   - el modo caja (la clase está en <body>).
+   ========================================================================== */
+@media (max-width:700px){
+  .aviso-card{flex-wrap:wrap}
+  .aviso-card>div{min-width:0;flex:1 1 180px}
+  .aviso-card .btn{flex:1 1 100%}
+}
+.aviso-card{display:flex;align-items:center;gap:.9rem;padding:.9rem 1.1rem;border:1px solid #E8E7EE;border-left:4px solid var(--ambar);border-radius:12px;background:#fff;margin-bottom:.6rem}
+.aviso-card.rojo{border-left-color:var(--rojo)}
+.aviso-card.ok{border-left-color:var(--verde)}
+.aviso-card svg.i{flex:none;color:var(--ambar)}
+.aviso-card.rojo svg.i{color:var(--rojo)}
+.aviso-card.ok svg.i{color:var(--verde)}
+.aviso-card>div{flex:1}
+.aviso-card b{font-weight:600}
+.vacio svg.i{width:2.5rem;height:2.5rem;color:var(--beige)}
+#aviso svg.i{color:#4ADE80}
+#aviso.error svg.i{color:#F87171}
+.gran-btn svg.i{width:2.4rem;height:2.4rem;flex:none}
+#nav svg.i{width:1.3em;height:1.3em}
+@media (max-width:600px){
+  #nav svg.i{width:1.4em;height:1.4em}
+}
+.tuto summary svg{color:var(--rojo)}
+.modo-caja .side{display:none}
+.modo-caja .marco{grid-template-columns:minmax(0,1fr)}
+.hetiqueta b{font-family:var(--font-display)}
+.resumen-prod svg.i{width:1.8rem;height:1.8rem}
+
+/* Usados por varios componentes (la misma clase aparece en varias pantallas) */
+.mas-op{margin-top:1rem;border:1px solid #E1E0E8;border-radius:12px;background:#fff}
+.mas-op summary{cursor:pointer;padding:.8rem 1rem;font-weight:600;color:var(--ink-soft);list-style:none}
+.mas-op summary::-webkit-details-marker{display:none}
+.mas-op summary::before{content:'+ ';font-weight:700}
+.mas-op[open] summary::before{content:'– '}
+.mas-op-c{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;padding:0 1rem 1rem}
+.vacio{text-align:center;padding:2rem 1rem;color:var(--ink-soft)}
+.vacio svg.i{width:2.5rem;height:2.5rem;color:var(--beige)}
+#login{position:fixed;inset:0;background:var(--crema);z-index:100;display:grid;place-items:center;padding:16px;overflow:auto}
+.login-card{background:#fff;border:1px solid #E8E7EE;border-radius:18px;box-shadow:var(--sombra);width:min(460px,100%);padding:2rem 1.6rem;text-align:center;display:grid;gap:1rem;justify-items:center}
+.login-card .mono{width:72px;height:72px;--mono-bg:var(--rojo);--mono-fg:#fff}
+.login-card h1{font-size:1.5rem}
+.pad-err{color:var(--rojo-700);font-weight:600;min-height:1.4em}
+.paso{display:flex;align-items:center;gap:.6rem;color:var(--ink-soft)}
+.paso .c{border-radius:50%;display:grid;place-items:center;background:var(--beige-200);font-weight:700;font-size:.9rem}
+.paso.act{color:var(--carbon)}
+.paso.act .c{background:var(--rojo);color:#fff}
+.paso.ok .c{background:var(--verde);color:#fff}
+.paso + .paso::before{content:"";width:28px;height:2px;background:var(--beige);margin-right:.3rem}
+.paso .c{width:30px;height:30px}
+.paso{font-weight:600;font-size:.95rem}
+.signo-pesos{font-size:.7em;margin-right:.15em}
+.aviso-borrar{flex:none;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--ink-soft);cursor:pointer}
+.aviso-borrar:hover{background:rgba(0,0,0,.06);color:var(--ink)}

@@ -1,0 +1,27 @@
+@if (conFotos()) {
+  @if (producto().foto; as f) {
+    <img class="foto" [src]="f" alt="" />
+  } @else {
+    <span class="foto foto-v"><app-icono nombre="stock" /></span>
+  }
+}
+<span class="nom">{{ producto().nombre }}</span>
+<span class="precio">
+  <span class="pre num"><app-pesos [v]="producto().precio" /></span><br />
+  <span class="st">{{ textoStock() }}</span>
+</span>
+<span class="pm">
+  <!-- La tarjeta entera ya es un botón (con teclado agrega); el − también está en la venta -->
+  <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
+  <span class="pm-b" role="button" aria-label="Quitar uno" [attr.aria-disabled]="enVenta() ? null : 'true'" (click)="alQuitar($event)"
+    >−</span
+  >
+  <b class="num">{{ enVenta() }}</b>
+  <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
+  <span class="pm-b" role="button" aria-label="Agregar uno" [attr.aria-disabled]="agotada() ? 'true' : null" (click)="alAgregar($event)"
+    >+</span
+  >
+</span>
+@if (agotada()) {
+  <span class="sin-stock">SIN STOCK</span>
+}

@@ -1,0 +1,46 @@
+<h2>{{ producto() ? 'Editar producto' : 'Agregar producto' }}</h2>
+<form [formGroup]="f" (ngSubmit)="guardar()" novalidate>
+  <div class="form-grid">
+    <label class="campo full"
+      >Nombre
+      <input class="in" formControlName="nombre" placeholder="Ej: Ñoquis de papa" aria-describedby="err-nombre" />
+      <app-error-campo id="err-nombre" [control]="f.controls.nombre" />
+    </label>
+    <label class="campo"
+      >Categoría
+      <select class="in" formControlName="categoria">
+        @for (c of categorias; track c[0]) {
+          <option [value]="c[0]">{{ c[1] }}</option>
+        }
+      </select>
+    </label>
+    <label class="campo">Se vende por<input class="in" formControlName="unidad" placeholder="Ej: caja, pote, torta" /></label>
+    <label class="campo"
+      >Precio de venta ($)
+      <input class="in num" formControlName="precio" inputmode="numeric" placeholder="Ej: 8.400" aria-describedby="err-precio" />
+      <app-error-campo id="err-precio" [control]="f.controls.precio" />
+    </label>
+    <label class="campo"
+      >Cuántos hay ahora
+      <input class="in num" formControlName="stock" inputmode="numeric" placeholder="Ej: 10" aria-describedby="err-stock" />
+      <app-error-campo id="err-stock" [control]="f.controls.stock" />
+    </label>
+    <label class="campo"
+      >¿Cuántos días dura?
+      <small>Desde que se fabrica. Vacío = no avisar vencimientos</small>
+      <input class="in num" formControlName="diasVence" inputmode="numeric" placeholder="Ej: 5" aria-describedby="err-dias" />
+      <app-error-campo id="err-dias" [control]="f.controls.diasVence" />
+    </label>
+    <label class="check full"
+      ><input type="checkbox" formControlName="enWeb" /> Mostrarlo en la web
+      <small>Sin precio no se muestra ni se vende en la caja.</small>
+    </label>
+    <p class="full muted" style="font-size: 0.9rem">
+      Es el mismo producto que se ve en la web: el precio y el stock son compartidos. La foto se carga desde el panel de la web.
+    </p>
+  </div>
+  <div class="pie">
+    <button type="button" class="btn btn-suave" (click)="ui.cerrar()">Cancelar</button>
+    <button class="btn btn-red" type="submit" [disabled]="ui.ocupado()"><app-icono nombre="check" />Guardar</button>
+  </div>
+</form>

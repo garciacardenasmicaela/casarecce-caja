@@ -1,0 +1,15 @@
+<h2>Agregar stock · {{ producto().nombre }}</h2>
+<p class="muted" style="margin-bottom: 0.9rem">
+  Hay <b>{{ producto().stock }}</b>. ¿Cuántos sumás?
+</p>
+<form [formGroup]="f" (ngSubmit)="guardar()" novalidate>
+  <label class="campo"
+    >Cantidad
+    <input class="in num" formControlName="cant" inputmode="numeric" placeholder="Ej: 6" aria-describedby="err-cant" />
+    <app-error-campo id="err-cant" [control]="f.controls.cant" />
+  </label>
+  <div class="pie">
+    <button type="button" class="btn btn-suave" (click)="ui.cerrar()">Cancelar</button>
+    <button class="btn btn-red" type="submit" [disabled]="ui.ocupado()"><app-icono nombre="check" />Sumar</button>
+  </div>
+</form>

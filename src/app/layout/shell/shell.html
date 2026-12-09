@@ -1,0 +1,69 @@
+<app-iconos-sprite />
+
+@if (cuenta.sesion() === undefined || sesion.revisando()) {
+  <div id="login">
+    <div class="login-card">
+      <svg class="mono" aria-hidden="true"><use href="#mono" /></svg>
+      <p class="muted">Cargando…</p>
+    </div>
+  </div>
+} @else if (!cuenta.sesion()) {
+  <app-conectar />
+} @else if (!sesion.usuario()) {
+  <app-login />
+} @else {
+  <div class="marco">
+    <app-menu-lateral />
+    <div class="cuerpo">
+      <app-barra-superior />
+      <main>
+        @if (cola.esperando().length; as n) {
+          <div class="aviso-card" role="status" style="margin-bottom: 1rem">
+            <svg class="i" aria-hidden="true"><use href="#i-alert" /></svg>
+            <div>
+              <b>{{ n === 1 ? 'Hay 1 venta' : 'Hay ' + n + ' ventas' }} sin enviar</b><br />
+              <span class="muted">{{
+                cola.enLinea()
+                  ? 'Mandando…'
+                  : 'No hay internet. Se guardaron en esta computadora y se mandan solas cuando vuelva. No cierres el navegador ni borres el historial.'
+              }}</span>
+            </div>
+            <button type="button" class="btn btn-suave btn-sm" [disabled]="cola.enviando()" (click)="cola.probar()">Probar ahora</button>
+          </div>
+        }
+        @for (v of cola.rechazadas(); track v.id) {
+          <div class="aviso-card rojo" role="alert" style="margin-bottom: 1rem">
+            <svg class="i" aria-hidden="true"><use href="#i-alert" /></svg>
+            <div>
+              <b>Una venta hecha sin internet no se pudo guardar: {{ v.error }}</b
+              ><br />
+              <span class="muted"
+                >{{ v.evento.t | date: 'dd/MM HH:mm' }} · <app-pesos [v]="v.evento.total" /> · {{ detalle(v) }}. Anotala de nuevo a mano y
+                después tocá "Ya la anoté".</span
+              >
+            </div>
+            <button type="button" class="btn btn-suave btn-sm" (click)="cola.descartar(v.id)">Ya la anoté</button>
+          </div>
+        }
+        @if (datos.error(); as error) {
+          <div class="aviso-card rojo" role="alert" style="margin-bottom: 1rem">
+            <svg class="i" aria-hidden="true"><use href="#i-alert" /></svg>
+            <div>
+              <b>{{ error }}</b>
+            </div>
+            <button type="button" class="btn btn-suave btn-sm" (click)="reintentar()">Reintentar</button>
+          </div>
+        }
+        @if (!datos.listo()) {
+          <div class="card vacio"><p>Cargando los datos…</p></div>
+        } @else {
+          <router-outlet />
+        }
+        <p class="pie-nota">Casarecce · Sistema de gestión · los datos se guardan en la base de datos de Casarecce</p>
+      </main>
+    </div>
+  </div>
+}
+
+<app-modal />
+<app-aviso-flotante />

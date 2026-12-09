@@ -1,0 +1,9 @@
+/* Estilos propios de este componente (Angular los encapsula: no afectan a otras pantallas). */
+.marco{display:grid;grid-template-columns:auto minmax(0,1fr);min-height:100vh}
+.cuerpo{min-width:0;overflow-x:clip}
+main{max-width:1400px;padding:22px var(--gutter) 72px;padding-top:26px}
+.pie-nota{margin-top:2rem;text-align:center;color:var(--ink-soft);font-size:.85rem}
+@media (max-width:600px){
+  .marco{display:block}
+  main{padding-bottom:110px}
+}

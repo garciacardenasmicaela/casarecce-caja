@@ -1,0 +1,51 @@
+/* Estilos propios de este componente (Angular los encapsula: no afectan a otras pantallas). */
+.side{position:sticky;top:0;height:100vh;background:var(--carbon);color:#fff;display:flex;flex-direction:column;transition:width .2s;overflow:hidden;z-index:5}
+.logo{display:flex;align-items:center;color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.12);--mono-bg:var(--crema);--mono-fg:var(--rojo)}
+.logo-text{display:flex;flex-direction:column;align-items:center;line-height:1}
+.lt-top, .lt-bot{font-weight:600;letter-spacing:.24em;color:rgba(255,255,255,.8);padding-left:.24em;white-space:nowrap}
+.lt-main{font-weight:800;letter-spacing:.13em;margin:.18rem 0 .2rem;padding-left:.13em;font-size:1.12rem;font-family:var(--font-display)}
+#nav{display:grid}
+#nav button{position:relative;display:flex;align-items:center;border:0;background:transparent;text-align:left;white-space:nowrap;transition:background .15s;min-height:48px;font-weight:500}
+#nav button:hover{background:rgba(255,255,255,.08);color:#fff}
+#nav button[aria-current="page"]{color:#fff;font-weight:600}
+#nav button[aria-current="page"]::before{content:"";position:absolute;border-radius:0 5px 5px 0;background:var(--rojo);left:-14px;top:10px;bottom:10px}
+.side-pie{margin-top:auto;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)}
+.side-pie button{display:flex;align-items:center;gap:.8rem;width:100%;padding:0 1rem;border:0;border-radius:12px;background:transparent;color:rgba(255,255,255,.65);white-space:nowrap;min-height:42px;font-weight:500}
+.side-pie button:hover{background:rgba(255,255,255,.08);color:#fff}
+.side-pie svg{transition:transform .2s}
+.side.chica .logo-text, .side.chica #nav button span, .side.chica .side-pie span{display:none}
+.side.chica .logo{justify-content:center;padding-inline:0}
+.side.chica #nav button, .side.chica .side-pie button{justify-content:center;padding:0}
+.side.chica .side-pie svg{transform:rotate(180deg)}
+.side{padding:20px 14px}
+.logo{padding:0 4px 18px;gap:.6rem}
+.logo .mono{width:38px;height:38px}
+.lt-top, .lt-bot{font-size:.5rem}
+#nav{gap:2px;margin-top:16px}
+#nav button{font-size:1rem;gap:.8rem;border-radius:10px;padding:0 .9rem;color:rgba(255,255,255,.72)}
+#nav button[aria-current="page"]{background:rgba(255,255,255,.1)}
+#nav button[aria-current="page"]::before{width:4px}
+.side-pie button{font-size:.92rem}
+.side{width:14.5rem}
+.side.chica{width:76px}
+.user-chip{display:flex;align-items:center;gap:.7rem;width:100%;min-height:52px;padding:0 .6rem;border:0;border-radius:10px;background:transparent;color:#fff;text-align:left;margin-bottom:6px}
+.user-chip:hover{background:rgba(255,255,255,.08)}
+.user-chip .av{flex:none;width:34px;height:34px;border-radius:50%;background:var(--rojo);display:grid;place-items:center;font-weight:700}
+.user-chip b{display:block;font-weight:600;font-size:.95rem;line-height:1.1}
+.user-chip small{color:rgba(255,255,255,.6);font-size:.78rem}
+.side.chica .user-chip div{display:none}
+.side.chica .user-chip{justify-content:center;padding:0}
+@media (max-width:900px){
+  .side{width:84px}
+  .side .logo-text, .side #nav button span, .side .side-pie{display:none}
+  .side .logo{justify-content:center;padding-inline:0}
+  .side #nav button{justify-content:center;padding:0}
+}
+@media (max-width:600px){
+  .side{position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;width:auto;flex-direction:row;padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:20;overflow:visible;border-radius:16px 16px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.18)}
+  .side .logo, .side .side-pie, .side .logo-text{display:none!important}
+  #nav{display:flex;gap:0;margin:0;width:100%;justify-content:space-around}
+  #nav button{flex:1 1 0;min-width:0;min-height:56px;flex-direction:column;justify-content:center;gap:2px;padding:4px 0;font-size:.72rem;font-weight:600;text-align:center}
+  #nav button span{display:inline!important;overflow-wrap:anywhere;line-height:1.1}
+  #nav button::before{display:none}
+}

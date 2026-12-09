@@ -1,0 +1,71 @@
+<div class="titulo-pag"><h1>Historial</h1></div>
+
+<div class="hbarra">
+  <div class="pestanas" role="tablist" aria-label="Ver por">
+    @for (t of tipos; track t[0]) {
+      <button type="button" role="tab" [attr.aria-selected]="h.tipo() === t[0]" (click)="cambiarTipo(t[0])">{{ t[1] }}</button>
+    }
+  </div>
+  <div class="hnav">
+    <button type="button" class="btn btn-suave hnav-b" (click)="h.mover(-1)"><app-icono nombre="izq" />Anterior</button>
+    <div class="hetiqueta">
+      <b>{{ h.rango()[2] }}</b>
+    </div>
+    <button type="button" class="btn btn-suave hnav-b" (click)="h.mover(1)">Siguiente<app-icono nombre="der" /></button>
+  </div>
+  <div class="hfecha">
+    @if (h.tipo() === 'dia' || h.tipo() === 'semana') {
+      <input
+        class="in"
+        type="date"
+        aria-label="Elegir fecha"
+        [value]="refIso()"
+        [max]="hoyIso()"
+        (change)="elegirFecha($any($event.target).value)"
+      />
+    } @else {
+      @if (h.tipo() === 'mes') {
+        <select class="in" aria-label="Mes" (change)="elegirMes($any($event.target).value)">
+          @for (m of meses; track $index) {
+            <option [value]="$index" [selected]="$index === h.ref().getMonth()">{{ m }}</option>
+          }
+        </select>
+      }
+      <select class="in" aria-label="Año" (change)="elegirAnio($any($event.target).value)">
+        @for (y of datos.aniosDisponibles(); track y) {
+          <option [value]="y" [selected]="y === h.ref().getFullYear()">{{ y }}</option>
+        }
+      </select>
+    }
+    <button type="button" class="btn btn-suave btn-sm" (click)="hoy()">Hoy</button>
+  </div>
+</div>
+
+<div class="hsub" role="tablist">
+  @for (v of vistas; track v[0]) {
+    <button type="button" role="tab" [attr.aria-selected]="h.vista() === v[0]" (click)="cambiarVista(v[0])">
+      {{ v[1] }}
+      @if (v[0] === 'movs') {
+        <span class="n">{{ h.eventos().length }}</span>
+      }
+    </button>
+  }
+</div>
+
+@if (h.futuro()) {
+  <div class="card vacio"><p>Este período todavía no pasó.</p></div>
+} @else {
+  @switch (h.vista()) {
+    @case ('resumen') {
+      <app-resumen-periodo />
+    }
+    @case ('movs') {
+      <app-movimientos />
+    }
+    @case ('prods') {
+      <app-por-producto />
+    }
+  }
+}
+
+<app-tutorial titulo="Cómo usar el historial" [pasos]="tutorial" />

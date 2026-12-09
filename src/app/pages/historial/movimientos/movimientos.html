@@ -1,0 +1,43 @@
+<div class="card">
+  <div class="fila fila-sb" style="margin-bottom: 0.7rem">
+    <div class="chips">
+      @for (f of filtros; track f[0]) {
+        <button type="button" class="chip" [attr.aria-pressed]="h.filtro() === f[0]" (click)="filtrar(f[0])">
+          {{ f[1] }}<span class="n">{{ cuenta(f[0]) }}</span>
+        </button>
+      }
+    </div>
+    <div class="fila" style="gap: 0.4rem">
+      <button type="button" class="btn btn-suave btn-sm" (click)="excel()"><app-icono nombre="desc2" />Descargar para Excel</button>
+    </div>
+  </div>
+  @if (lista().length) {
+    @for (g of grupos(); track g.k) {
+      @if (conDia()) {
+        <div class="dia-cab">
+          <b>{{ g.titulo }}</b><span class="muted">{{ g.detalle }}</span>
+        </div>
+      }
+      <ul class="eventos">
+        @for (e of g.ev; track $index) {
+          <li app-evento-fila [evento]="e" [attr.data-t]="tipoFila(e)">
+            @if (e.tipo === 'venta' && op.anulable(e.id)) {
+              <button type="button" class="btn btn-suave btn-sm fila-x" (click)="op.anular(e.id)">
+                <app-icono nombre="undo" />Anular venta
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    }
+    @if (lista().length > h.mas()) {
+      <div style="text-align: center; margin-top: 0.8rem">
+        <button type="button" class="btn btn-suave btn-sm" (click)="h.mas.set(h.mas() + 10)">
+          Ver más ({{ lista().length - h.mas() }} restantes)
+        </button>
+      </div>
+    }
+  } @else {
+    <app-estado-vacio>No hay movimientos de este tipo en este período.</app-estado-vacio>
+  }
+</div>

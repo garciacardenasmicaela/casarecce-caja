@@ -1,0 +1,8 @@
+/* Estilos propios de este componente (Angular los encapsula: no afectan a otras pantallas). */
+.barra{border-radius:99px;background:var(--beige-200);overflow:hidden;margin-top:.35rem}
+.barra i{display:block;height:100%;border-radius:99px;background:var(--verde)}
+.barra.poco i{background:#E0A526}
+.barra.no i{background:var(--rojo)}
+.barra{height:6px}
+.thumb{width:48px;height:48px;border-radius:8px;object-fit:cover;background:var(--beige-200);flex:none}
+.item.con-thumb{grid-template-columns:auto minmax(0,1.6fr) minmax(0,1fr) auto}

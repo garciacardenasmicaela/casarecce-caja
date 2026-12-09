@@ -1,0 +1,25 @@
+/* Estilos propios de este componente (Angular los encapsula: no afectan a otras pantallas). */
+.grafico{display:flex;align-items:flex-end;gap:6px;height:190px;padding-top:8px;overflow-x:auto;max-width:100%}
+.col{flex:1 0 22px;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;min-width:22px}
+.col .pares{display:flex;align-items:flex-end;gap:3px;height:calc(100% - 22px);width:100%;justify-content:center}
+.col .b{width:min(18px,45%);border-radius:6px 6px 0 0;min-height:2px}
+.col .b.v{background:var(--rojo)}
+.col .b.g{background:var(--carbon)}
+.col span{font-size:.8rem;color:var(--ink-soft)}
+.leyenda{display:flex;gap:1rem;flex-wrap:wrap;font-size:.95rem;color:var(--ink-soft)}
+.leyenda i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:.35rem;vertical-align:-2px}
+.grid-h{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:1rem;margin-top:1rem}
+@media(max-width:900px){
+  .grid-h{grid-template-columns:minmax(0,1fr)}
+}
+.top li{display:flex;align-items:center;gap:.7rem}
+.top .pos-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--carbon);color:#fff;display:grid;place-items:center;font-size:.85rem;font-weight:600}
+.top .tn{flex:1;min-width:0;font-weight:500;line-height:1.25}
+.top .tn small{display:block;color:var(--ink-soft);font-size:.82rem}
+@media (max-width:900px){
+  .grid-h{grid-template-columns:minmax(0,1fr)}
+}
+.top{list-style:none;margin:0;padding:0;display:grid;gap:.7rem}
+.comparacion{display:flex;align-items:center;gap:.6rem;font-size:1.2rem;font-weight:600;margin:0 0 1rem;padding:.8rem 1.1rem;border-radius:12px;background:#fff;border:1px solid #E8E7EE}
+.comparacion.sube{color:var(--verde);border-left:4px solid var(--verde)}
+.comparacion.baja{color:var(--rojo-700);border-left:4px solid var(--rojo)}

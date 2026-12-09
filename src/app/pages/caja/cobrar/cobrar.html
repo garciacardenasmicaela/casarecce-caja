@@ -1,0 +1,70 @@
+@if (sinFondo()) {
+  <app-chip-fondo />
+}
+<div class="grid2">
+  <section aria-label="Productos">
+    <h2 class="paso-t" app-titulo-paso [numero]="1">Tocá lo que lleva el cliente</h2>
+    <div class="buscador">
+      <app-icono nombre="search" />
+      <input
+        #q
+        class="in"
+        id="q"
+        type="search"
+        placeholder="Buscar producto…"
+        autocomplete="off"
+        [value]="busqueda()"
+        (input)="busqueda.set($any($event.target).value)"
+      />
+    </div>
+    <div class="chips" style="margin: 0.8rem 0 1rem">
+      @for (c of categorias(); track c.id) {
+        <button type="button" class="chip" [attr.aria-pressed]="categoria() === c.id" (click)="categoria.set(c.id)">
+          {{ c.nombre }}<span class="n">{{ c.cant }}</span>
+        </button>
+      }
+    </div>
+
+    @if (lista().length) {
+      <div class="prods">
+        @for (p of lista(); track p.id) {
+          <button
+            class="prod"
+            app-tarjeta-producto
+            [producto]="p"
+            [enVenta]="caja.enVenta(p.id)"
+            [conFotos]="hayFotos()"
+            (agregar)="agregar(p)"
+            (quitar)="caja.quitar(p.id)"
+          ></button>
+        }
+      </div>
+    } @else {
+      <app-estado-vacio icono="search">No encontré ningún producto con “{{ busqueda() }}”.<br />Probá con otra palabra.</app-estado-vacio>
+    }
+
+    <details class="mas-op">
+      <summary>Más opciones</summary>
+      <div class="mas-op-c">
+        <app-chip-fondo />
+        @if (ultima(); as u) {
+          <button type="button" class="btn btn-suave btn-sm" (click)="op.anular(u.id)">
+            <app-icono nombre="undo" />Anular la última venta
+          </button>
+        }
+        <button type="button" class="btn btn-suave btn-sm" (click)="prefs.alternarPantallaCompleta()">
+          <app-icono nombre="expand" />{{ prefs.pantallaCompleta() ? 'Salir de pantalla completa' : 'Pantalla completa' }}
+        </button>
+      </div>
+    </details>
+  </section>
+
+  <aside #venta class="card ticket" aria-label="Venta actual" app-venta-actual></aside>
+</div>
+
+@if (cantidad() && !ventaVisible()) {
+  <button type="button" class="ir-venta" (click)="irAVenta()">
+    <span>Ver la venta · {{ cantidad() }} {{ cantidad() === 1 ? 'producto' : 'productos' }}</span>
+    <b class="num"><app-pesos [v]="caja.calc().total" /></b>
+  </button>
+}

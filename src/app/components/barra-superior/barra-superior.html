@@ -1,0 +1,17 @@
+<div class="sup">
+  <div class="estado">
+    <span class="punto"></span>
+    <span>Caja abierta <small>· desde las 00:00 · cierra sola a las 00:00</small></span>
+  </div>
+  <div class="sup-der">
+    @if (sinInternet()) {
+      <span class="red-estado">Sin internet · seguís vendiendo, todo se guarda en esta computadora</span>
+    }
+    <button type="button" class="btn btn-suave btn-sm" (click)="prefs.cambiarLetra()" title="Cambiar el tamaño de la letra">
+      Aa {{ prefs.nombreLetra() }}
+    </button>
+    <div class="reloj" role="status">
+      <b>{{ fecha() }}</b><span class="hora num">{{ hora() }}</span>
+    </div>
+  </div>
+</div>

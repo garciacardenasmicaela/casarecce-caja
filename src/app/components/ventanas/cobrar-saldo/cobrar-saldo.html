@@ -1,0 +1,20 @@
+<h2>Cobrar saldo · {{ e().cliente }}</h2>
+<p class="muted" style="margin-bottom: 0.8rem">
+  Saldo: <b><app-pesos [v]="e().saldo" /></b>. ¿Cómo paga?
+</p>
+<div class="medios">
+  @for (m of medios; track m.id) {
+    <button type="button" class="medio" (click)="elegir(m)">
+      <app-icono [nombre]="m.icono" /><span
+        >{{ m.nombre
+        }}<small
+          ><app-pesos [v]="monto(m)" />
+          @if (m.recargoPct) {
+            (+{{ m.recargoPct }}%)
+          }
+        </small></span
+      >
+    </button>
+  }
+</div>
+<div class="pie"><button type="button" class="btn btn-suave" (click)="ui.cerrar()">Cancelar</button></div>

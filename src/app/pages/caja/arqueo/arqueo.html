@@ -1,0 +1,72 @@
+@if (guardado(); as g) {
+  <div class="cierre ok" style="margin-bottom: 1rem">
+    <div class="cierre-cab">
+      <app-icono nombre="check" />
+      <div>
+        <b>Arqueo guardado a las {{ hora(g.t) }}</b
+        ><span
+          >Contado <app-pesos [v]="g.contado" /> · esperado <app-pesos [v]="g.esperado" /> · diferencia
+          <app-pesos [v]="g.contado - g.esperado"
+        /></span>
+      </div>
+    </div>
+  </div>
+}
+<div class="fila fila-sb" style="margin-bottom: 1rem; align-items: center">
+  <app-chip-fondo />
+  <button type="button" class="btn btn-suave" (click)="retirar()"><app-icono nombre="efectivo" />Retirar efectivo</button>
+</div>
+<div class="card">
+  <h2 style="margin-bottom: 0.2rem">Contá el efectivo del cajón</h2>
+  <p class="muted" style="margin-bottom: 0.8rem">Escribí cuántos billetes hay de cada tipo.</p>
+  <div class="arq-grid">
+    @for (d of den; track d) {
+      <label
+        ><app-pesos [v]="d" /><input
+          class="in num"
+          inputmode="numeric"
+          placeholder="0"
+          [value]="cant()[d] || ''"
+          (input)="billete(d, $any($event.target).value)"
+      /></label>
+    }
+    <label
+      >Monedas / otros ($)<input
+        class="in num"
+        inputmode="numeric"
+        placeholder="0"
+        [value]="otros() || ''"
+        (input)="escribirOtros($any($event.target).value)"
+    /></label>
+  </div>
+</div>
+<div class="card" style="margin-top: 1rem">
+  <div class="dato">
+    <span>Fondo inicial</span><b class="num"><app-pesos [v]="fondo()" /></b>
+  </div>
+  <div class="dato">
+    <span>Efectivo cobrado hoy</span><b class="num"><app-pesos [v]="efectivoHoy()" /></b>
+  </div>
+  @for (r of retiros(); track r.id) {
+    <div class="dato retiro">
+      <span
+        >Retiro {{ hora(r.t) }}{{ r.motivo ? ' · ' + r.motivo : '' }}
+        <button type="button" class="link-btn" (click)="anularRetiro(r)">anular</button></span
+      ><b class="num neg">− <app-pesos [v]="r.monto" /></b>
+    </div>
+  }
+  <div class="dato">
+    <span>Debería haber</span><b class="num"><app-pesos [v]="esperado()" /></b>
+  </div>
+  <div class="dato">
+    <span>Contaste</span><b class="num"><app-pesos [v]="contado()" /></b>
+  </div>
+  <div class="dif {{ estado()[0] }}" style="margin-top: 0.8rem">
+    <span>{{ estado()[1] }}</span><b class="num">{{ estado()[2] }}</b>
+  </div>
+  <div class="fila" style="margin-top: 1rem; justify-content: flex-end">
+    <button type="button" class="btn btn-red" [disabled]="contado() === 0 && !otros()" (click)="guardar()">
+      <app-icono nombre="check" />Guardar arqueo
+    </button>
+  </div>
+</div>

@@ -1,0 +1,18 @@
+/* Estilos propios de este componente (Angular los encapsula: no afectan a otras pantallas). */
+.pasos{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.prod-fila{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 150px;gap:.5rem 1rem;align-items:center;padding:.85rem 0;border-bottom:1px dashed var(--beige);border-bottom-style:solid;border-bottom-color:#EFEEF3}
+.resumen-prod{display:flex;gap:.8rem;align-items:flex-start;padding:1rem 1.1rem;border-radius:10px}
+.resumen-prod.ok{background:var(--verde-100);color:var(--verde)}
+.resumen-prod.mal{background:var(--rojo-100);color:var(--rojo-700)}
+.exito{text-align:center;padding:1.5rem 1rem;display:grid;gap:.8rem;justify-items:center}
+.exito .mono{width:84px;height:84px;--mono-bg:var(--verde);--mono-fg:#fff}
+.poco-t{color:var(--ambar);font-weight:700}
+.resumen-prod{font-weight:500}
+@media (max-width:700px){
+  .prod-fila{min-width:0}
+}
+@media (max-width:700px){
+  .prod-fila{grid-template-columns:1fr}
+}
+
+.prep-adelantar summary{cursor:pointer;padding:.2rem 0 .6rem;display:flex;gap:.5rem;flex-wrap:wrap;align-items:baseline}

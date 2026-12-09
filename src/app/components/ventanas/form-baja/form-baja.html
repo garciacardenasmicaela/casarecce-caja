@@ -1,0 +1,25 @@
+<h2>Dar de baja · {{ producto().nombre }}</h2>
+<p class="muted" style="margin-bottom: 0.8rem">
+  Hay <b>{{ producto().stock }}</b>. Se resta del stock y se anota como pérdida.
+</p>
+<form [formGroup]="f" (ngSubmit)="guardar()" novalidate>
+  <div class="form-grid">
+    <label class="campo"
+      >¿Cuántos?
+      <input class="in num" formControlName="cant" inputmode="numeric" placeholder="Ej: 2" aria-describedby="err-cant" />
+      <app-error-campo id="err-cant" [control]="f.controls.cant" />
+    </label>
+    <label class="campo"
+      >¿Qué pasó?
+      <select class="in" formControlName="motivo">
+        @for (m of motivos; track m) {
+          <option [value]="m">{{ m }}</option>
+        }
+      </select>
+    </label>
+  </div>
+  <div class="pie">
+    <button type="button" class="btn btn-suave" (click)="ui.cerrar()">Cancelar</button>
+    <button class="btn btn-red" type="submit" [disabled]="ui.ocupado()"><app-icono nombre="check" />Dar de baja</button>
+  </div>
+</form>

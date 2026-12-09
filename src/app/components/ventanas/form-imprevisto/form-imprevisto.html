@@ -1,0 +1,34 @@
+<h2>Registrar un imprevisto</h2>
+<p class="muted" style="margin-bottom: 0.9rem">
+  Si se cayó, se rompió o se usó de más, se <b>resta del stock</b> y queda anotado con la hora.
+</p>
+<form [formGroup]="f" (ngSubmit)="guardar()" novalidate>
+  <div class="form-grid">
+    <label class="campo full"
+      >¿Qué mercadería fue?
+      <select class="in" formControlName="ins" aria-describedby="err-ins">
+        @for (i of datos.insumos(); track i.id) {
+          <option [value]="i.id">{{ i.nombre }} (hay {{ cantTxt(i.stock, i.unidad) }})</option>
+        }
+      </select>
+      <app-error-campo id="err-ins" [control]="f.controls.ins" />
+    </label>
+    <label class="campo"
+      >¿Cuánto se perdió?
+      <input class="in num" formControlName="cant" inputmode="decimal" placeholder="Ej: 4" aria-describedby="err-cant" />
+      <app-error-campo id="err-cant" [control]="f.controls.cant" />
+    </label>
+    <label class="campo"
+      >¿Qué pasó?
+      <select class="in" formControlName="motivo">
+        @for (m of motivos; track m) {
+          <option [value]="m">{{ m }}</option>
+        }
+      </select>
+    </label>
+  </div>
+  <div class="pie">
+    <button type="button" class="btn btn-suave" (click)="ui.cerrar()">Cancelar</button>
+    <button class="btn btn-red" type="submit" [disabled]="ui.ocupado()"><app-icono nombre="check" />Restar del stock</button>
+  </div>
+</form>

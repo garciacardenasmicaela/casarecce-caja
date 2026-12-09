@@ -1,0 +1,210 @@
+@if (!lineas().length) {
+  <h2 class="paso-t" app-titulo-paso [numero]="2">La venta</h2>
+  <app-estado-vacio icono="carrito">Todavía no agregaste nada.<br /><b>Tocá un producto</b> de la izquierda para empezar.</app-estado-vacio>
+} @else {
+  <div class="fila fila-sb">
+    <h2 class="paso-t" style="margin: 0" app-titulo-paso [numero]="2">La venta</h2>
+    <button type="button" class="btn btn-suave btn-sm" (click)="empezarDeNuevo()"><app-icono nombre="x" />Empezar de nuevo</button>
+  </div>
+
+  <div class="lineas">
+    @for (l of lineas(); track l.pid) {
+      <div class="linea">
+        <span class="n">{{ l.p.nombre }}</span>
+        <span class="t num"><app-pesos [v]="l.p.precio * l.cant" /></span>
+        <span class="cant">
+          <button type="button" aria-label="Quitar uno" (click)="caja.quitar(l.pid)"><app-icono nombre="menos" /></button>
+          <b class="num">{{ l.cant }}</b>
+          <button type="button" aria-label="Agregar uno" (click)="agregar(l.pid)" [disabled]="l.cant >= l.p.stock">
+            <app-icono nombre="mas" />
+          </button>
+        </span>
+        <span class="muted num" style="text-align: right"><app-pesos [v]="l.p.precio" /> c/u</span>
+      </div>
+    }
+  </div>
+
+  <h2 class="paso-t" style="margin: 1.1rem 0 0.6rem" app-titulo-paso [numero]="3">¿Cómo paga?</h2>
+  <div class="medios">
+    @for (m of medios; track m.id) {
+      <button type="button" class="medio" [attr.aria-pressed]="v().medio === m.id" (click)="caja.setMedio(m.id)">
+        <app-icono [nombre]="m.icono" /><span
+          >{{ m.nombre }}
+          @if (m.recargoPct) {
+            <small>+{{ m.recargoPct }}% recargo</small>
+          }
+        </span>
+      </button>
+    }
+  </div>
+
+  <details class="mas-op" [open]="masAbierto()">
+    <summary>Otras formas de cobrar</summary>
+    <div class="mas-op-c" style="display: block">
+      <div class="toggles" style="margin: 0 0 0.6rem">
+        <button type="button" class="chip" [attr.aria-pressed]="v().mixto" (click)="caja.alternarMixto()">Pagar con dos medios</button>
+        <button type="button" class="chip" [attr.aria-pressed]="v().sena" (click)="caja.alternarSena()">
+          Dejar seña / pagar una parte
+        </button>
+      </div>
+
+      @if (v().mixto) {
+        <div class="caja-box">
+          <label class="campo"
+            >¿Cuánto paga con {{ m1().nombre }}?
+            <input
+              class="in num"
+              inputmode="numeric"
+              placeholder="Ej: 15.000"
+              [value]="v().monto1 ?? ''"
+              (input)="caja.cambiar({ monto1: numero($any($event.target).value) })"
+            />
+          </label>
+          <label class="campo"
+            >El resto lo paga con
+            <select class="in" (change)="caja.cambiar({ medio2: $any($event.target).value })">
+              @for (m of otrosMedios(); track m.id) {
+                <option [value]="m.id" [selected]="m.id === v().medio2">{{ m.nombre }}</option>
+              }
+            </select>
+          </label>
+          @if (c().pagos.length === 2 && pago2(); as p2) {
+            <p class="muted">
+              Resta <b class="num"><app-pesos [v]="p2.monto" /></b> con {{ nombreMedio(p2.medio) }}
+              @if (recargoMedio(p2.medio)) {
+                (incluye {{ recargoMedio(p2.medio) }}% de recargo)
+              }
+              .
+            </p>
+          } @else {
+            <p class="muted">Escribí cuánto paga con el primer medio.</p>
+          }
+        </div>
+      }
+      @if (v().sena) {
+        <div class="caja-box">
+          <label class="campo"
+            >Nombre del cliente
+            <input
+              class="in"
+              placeholder="Ej: María López"
+              [value]="v().cliente"
+              (input)="caja.cambiar({ cliente: $any($event.target).value })"
+            />
+          </label>
+          <label class="campo"
+            >¿Cuánto deja ahora? ({{ m1().nombre }})
+            <input
+              class="in num"
+              inputmode="numeric"
+              placeholder="Ej: 5.000"
+              [value]="v().abona ?? ''"
+              (input)="caja.cambiar({ abona: numero($any($event.target).value) })"
+            />
+          </label>
+          <p class="muted">
+            Queda por cobrar: <b class="num"><app-pesos [v]="c().saldo" /></b>. Lo ves después en la pestaña <b>Pendientes</b>.
+          </p>
+        </div>
+      }
+      <div style="margin-top: 0.8rem">
+        @if (!v().desc) {
+          <button type="button" class="btn btn-suave btn-sm" (click)="abrirDescuento()">
+            <app-icono nombre="desc" />Agregar descuento personal
+          </button>
+        }
+        @if (v().descAbierto && !v().desc) {
+          <div class="descuento-box" style="margin-top: 0.6rem">
+            <p class="muted" style="margin-bottom: 0.5rem">Solo lo decide el dueño. Elegí cuánto descontar:</p>
+            <div class="billetes">
+              @for (p of [5, 10, 15, 20]; track p) {
+                <button type="button" (click)="caja.cambiar({ desc: p })">{{ p }}%</button>
+              }
+              <button type="button" (click)="descuentoOtro()">Otro…</button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </details>
+
+  <div class="sumas">
+    <div class="r">
+      <span>Productos</span><b class="num"><app-pesos [v]="c().sub" /></b>
+    </div>
+    @if (v().desc) {
+      <div class="r desc">
+        <span
+          >Descuento personal {{ v().desc }}%
+          <button
+            type="button"
+            class="btn btn-suave btn-sm"
+            style="min-height: 34px; padding: 0 0.7rem; font-size: 0.9rem"
+            (click)="caja.cambiar({ desc: 0, descAbierto: false })"
+          >
+            Quitar
+          </button></span
+        >
+        <span class="num">− <app-pesos [v]="c().desc" /></span>
+      </div>
+    }
+    @if (c().rec) {
+      <div class="r rec">
+        <span>Recargo por tarjeta</span><span class="num">+ <app-pesos [v]="c().rec" /></span>
+      </div>
+    }
+    @if (v().sena && c().saldo > 0) {
+      <div class="r">
+        <span>Total de la venta</span><b class="num"><app-pesos [v]="c().total" /></b>
+      </div>
+    }
+  </div>
+  <div class="total">
+    <span>{{ v().sena ? 'DEJA AHORA' : 'TOTAL' }}</span><b class="num"><app-pesos [v]="c().ahora" /></b>
+  </div>
+
+  @if (c().efectivo > 0) {
+    <div class="vuelto">
+      <label class="campo"
+        >¿Con cuánto paga?
+        @if (v().mixto || v().sena) {
+          <small>Efectivo a cobrar: <app-pesos [v]="c().efectivo" /></small>
+        }
+        <input
+          class="in num"
+          id="paga"
+          inputmode="numeric"
+          placeholder="Ej: 20.000"
+          autocomplete="off"
+          [value]="v().paga ?? ''"
+          (input)="caja.cambiar({ paga: numero($any($event.target).value) })"
+        />
+      </label>
+      <div class="billetes">
+        <button type="button" (click)="caja.cambiar({ paga: c().efectivo })">Justo</button>
+        @for (b of billetes; track b) {
+          <button type="button" (click)="caja.cambiar({ paga: b })"><app-pesos [v]="b" /></button>
+        }
+      </div>
+      @let vuelto = caja.vuelto();
+      @if (vuelto !== null) {
+        <div class="vuelto-res" [class.falta]="vuelto < 0">
+          <span>{{ vuelto < 0 ? 'Todavía falta' : 'VUELTO' }}</span><b class="num"><app-pesos [v]="vuelto < 0 ? -vuelto : vuelto" /></b>
+        </div>
+      }
+    </div>
+  }
+
+  <div style="margin-top: 1rem">
+    <button type="button" class="chip" [attr.aria-pressed]="v().web" (click)="caja.cambiar({ web: !v().web })">
+      Hecha por la web (WhatsApp)
+    </button>
+  </div>
+  <button type="button" class="btn btn-red btn-xl" style="margin-top: 0.6rem" [disabled]="!caja.puedeCobrar()" (click)="cobrar()">
+    @if (caja.enviando()) {
+      Cobrando…
+    } @else {
+      <app-icono nombre="check" />{{ v().sena ? 'REGISTRAR SEÑA' : 'COBRAR' }} <app-pesos [v]="c().ahora" />
+    }
+  </button>
+}

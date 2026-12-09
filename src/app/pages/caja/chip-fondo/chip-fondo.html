@@ -1,0 +1,10 @@
+@if (fondo() === null) {
+  <div class="chip-fondo falta">
+    Todavía no cargaste el fondo inicial <button type="button" class="btn btn-suave btn-sm" (click)="op.cargarFondo()">Cargar fondo</button>
+  </div>
+} @else {
+  <div class="chip-fondo">
+    Fondo inicial de hoy: <b class="num"><app-pesos [v]="fondo()" /></b>
+    <button type="button" class="btn btn-suave btn-sm" (click)="op.cargarFondo()">Cambiar</button>
+  </div>
+}

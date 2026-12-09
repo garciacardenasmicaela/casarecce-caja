@@ -1,0 +1,55 @@
+<div class="titulo-pag">
+  <h1>Primeros pasos</h1>
+</div>
+<p class="muted intro">
+  Cargá los datos reales del local, de a un paso. Cada paso se marca solo con un tilde cuando está hecho. Podés dejarlo y seguir otro día.
+</p>
+
+<div class="progreso" role="progressbar" [attr.aria-valuenow]="guia.hechos()" aria-valuemin="0" [attr.aria-valuemax]="guia.pasos().length">
+  <i [style.width.%]="(guia.hechos() / guia.pasos().length) * 100"></i>
+</div>
+<p class="progreso-txt">
+  <b>{{ guia.progreso() }}</b> hechos
+</p>
+
+<ol class="pasos">
+  @for (p of guia.pasos(); track p.id; let k = $index) {
+    <li class="card paso-c" [class.hecho]="p.hecho" [class.actual]="p.id === actual()">
+      <span class="num-paso" aria-hidden="true">
+        @if (p.hecho) {
+          <app-icono nombre="check" />
+        } @else {
+          {{ k + 1 }}
+        }
+      </span>
+      <div class="texto">
+        <h2>
+          {{ p.titulo }}
+          @if (p.hecho) {
+            <span class="sr-only"> (hecho)</span>
+          }
+        </h2>
+        <p class="muted">{{ p.detalle }}</p>
+      </div>
+      <button
+        type="button"
+        class="btn btn-sm"
+        [class.btn-red]="p.id === actual()"
+        [class.btn-suave]="p.id !== actual()"
+        (click)="hacer(p.id)"
+      >
+        {{ p.hecho && p.id !== 'ejemplo' ? 'Ver o agregar' : textoBoton[p.id] }}
+      </button>
+    </li>
+  }
+</ol>
+
+<div class="fin card">
+  <div>
+    <h2>¿Terminaste?</h2>
+    <p class="muted">Cuando tengas todo cargado, tocá acá y deja de aparecer el aviso en Inicio.</p>
+  </div>
+  <button type="button" class="btn" [class.btn-verde]="!actual()" [class.btn-suave]="!!actual()" (click)="terminar()">
+    <app-icono nombre="check" />Terminé la carga
+  </button>
+</div>

@@ -1,0 +1,21 @@
+/* Estilos propios de este componente (Angular los encapsula: no afectan a otras pantallas). */
+.intro{max-width:62ch;margin:-.4rem 0 1rem;font-size:1.05rem}
+.progreso{height:12px;border-radius:999px;background:var(--beige-200);overflow:hidden;max-width:520px}
+.progreso i{display:block;height:100%;background:var(--verde);border-radius:999px;transition:width .3s}
+.progreso-txt{margin:.4rem 0 1.2rem;color:var(--ink-soft)}
+.pasos{list-style:none;padding:0;margin:0;display:grid;gap:.7rem}
+.paso-c{display:flex;align-items:center;gap:1rem;padding:1rem 1.2rem}
+.paso-c.actual{border:2px solid var(--rojo)}
+.paso-c.hecho{background:#FAFAFC}
+.paso-c.hecho h2{color:var(--ink-soft)}
+.num-paso{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:1.1rem;background:var(--beige-200);color:var(--carbon)}
+.actual .num-paso{background:var(--rojo);color:#fff}
+.hecho .num-paso{background:var(--verde);color:#fff}
+.texto{flex:1;min-width:0}
+.texto h2{font-size:1.1rem;margin-bottom:.15rem}
+.fin{margin-top:1.2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.fin h2{font-size:1.1rem}
+@media (max-width:700px){
+  .paso-c{flex-wrap:wrap}
+  .paso-c .btn{flex:1 1 100%}
+}

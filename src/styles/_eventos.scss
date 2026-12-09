@@ -1,0 +1,27 @@
+.eventos li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:.8rem;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--beige-200);border-bottom-color:#EFEEF3}
+.eventos .h{font-weight:700;color:var(--ink-soft)}
+.et-tipo{display:inline-block;font-size:.75rem;font-weight:600;border-radius:6px;padding:.05rem .5rem;margin-right:.35rem;vertical-align:1px}
+.t-venta{background:var(--verde-100);color:var(--verde)}
+.t-prod{background:#E7E5F5;color:#4B3F9C}
+.t-compra{background:var(--ambar-100);color:var(--ambar)}
+.t-imp{background:var(--rojo-100);color:var(--rojo-700)}
+.hsub+.card .eventos li, .card .eventos li[data-t]{border-left:4px solid #D9D8E0;padding:.8rem .6rem .8rem .9rem;border-bottom:1px solid #F0EFF4;grid-template-columns:56px minmax(0,1fr) auto;font-size:1.02rem}
+.card .eventos li[data-t=venta]{border-left-color:var(--verde)}
+.card .eventos li[data-t=prod]{border-left-color:#6E5FD0}
+.card .eventos li[data-t=compra]{border-left-color:var(--ambar)}
+.card .eventos li[data-t=imprevisto]{border-left-color:var(--rojo)}
+.eventos li b.num{font-size:1.1rem;white-space:nowrap}
+@media(max-width:700px){
+  .eventos li[data-t]{grid-template-columns:48px minmax(0,1fr)}
+  .eventos li[data-t] b.num{grid-column:2}
+}
+@media (max-width:700px){
+  .eventos li[data-t]{grid-template-columns:44px minmax(0,1fr)}
+  .eventos li[data-t] .num{grid-column:1 / -1;justify-self:start}
+}
+li.anulada{opacity:.55}
+li.anulada b.num{text-decoration:line-through}
+.t-anul{background:#E8E7EE;color:#4A4657}
+.t-cobro{background:#DDEBFF;color:#1D4ED8}
+.eventos .fila-x{grid-column:1/-1;justify-self:end}
+.et-tipo.t-web{background:#E4F1E8;color:#1E6B3A}

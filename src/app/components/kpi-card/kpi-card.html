@@ -1,0 +1,9 @@
+<small>{{ etiqueta() }}</small>
+@if (plata(); as p) {
+  <b class="num">{{ p.menos }}<span class="signo-pesos">$</span>{{ p.num }}</b>
+} @else {
+  <b class="num">{{ valor() }}</b>
+}
+@if (detalle()) {
+  <p>{{ detalle() }}</p>
+}

@@ -1,0 +1,6 @@
+.tabla{width:100%;border-collapse:collapse}
+.tabla th{text-align:left;color:var(--ink-soft);padding:.5rem .6rem;border-bottom:2px solid var(--beige);font-size:.82rem;font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+.tabla td{border-bottom:1px solid var(--beige-200);vertical-align:middle;padding:.65rem .6rem}
+.tabla .d{text-align:right}
+.tabla tr.mal td{background:var(--rojo-100)}
+.tabla-wrap{overflow-x:auto}

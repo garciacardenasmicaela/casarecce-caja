@@ -1,0 +1,27 @@
+<div class="titulo-pag">
+  <h1>Caja</h1>
+  <div class="cabecera-acciones">
+    <div class="pestanas" role="tablist">
+      @for (p of pestanas(); track p[0]) {
+        <button type="button" role="tab" [attr.aria-selected]="pestana() === p[0]" (click)="pestana.set(p[0])">{{ p[1] }}</button>
+      }
+    </div>
+  </div>
+</div>
+
+@switch (pestana()) {
+  @case ('cobrar') {
+    <app-cobrar />
+  }
+  @case ('hoy') {
+    <app-ventas-hoy />
+  }
+  @case ('pendientes') {
+    <app-pendientes />
+  }
+  @case ('arqueo') {
+    <app-arqueo />
+  }
+}
+
+<app-tutorial [titulo]="tutorial()[0]" [pasos]="tutorial()[1]" />

@@ -1,0 +1,7 @@
+/* Estilos propios de este componente (Angular los encapsula: no afectan a otras pantallas). */
+.ing-fila{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;gap:.5rem;align-items:center;margin-bottom:.5rem}
+
+.tipo-receta{border:0;padding:0;margin:0 0 1rem;display:grid;gap:.5rem}
+.tipo-receta .radio{display:flex;gap:.6rem;align-items:flex-start;padding:.7rem .9rem;border:2px solid #E1E0E8;border-radius:10px;cursor:pointer;font-weight:500}
+.tipo-receta .radio:has(input:checked){border-color:var(--rojo);background:#FFF7F6}
+.tipo-receta input{width:1.2rem;height:1.2rem;margin-top:.1rem;accent-color:var(--rojo)}

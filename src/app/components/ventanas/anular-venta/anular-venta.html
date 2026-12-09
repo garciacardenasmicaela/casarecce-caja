@@ -1,0 +1,22 @@
+<h2>Anular la venta de las {{ hora() }}</h2>
+<p>
+  {{ detalle() }} — <b><app-pesos [v]="e().total" /></b>
+</p>
+<p class="muted" style="margin: 0.4rem 0 0.8rem">
+  Los productos vuelven al stock y la venta deja de contarse.
+  @if (e().saldo) {
+    Si el cliente dejó una seña, hay que devolvérsela.
+  }
+</p>
+<label class="campo"
+  >¿Por qué?
+  <select class="in" [formControl]="motivo">
+    @for (m of motivos; track m) {
+      <option [value]="m">{{ m }}</option>
+    }
+  </select>
+</label>
+<div class="pie">
+  <button type="button" class="btn btn-suave" (click)="cerrar()">No, volver</button>
+  <button type="button" class="btn btn-red" [disabled]="ui.ocupado()" (click)="anular()">Sí, anular</button>
+</div>

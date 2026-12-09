@@ -1,0 +1,26 @@
+<h2>Retirar efectivo</h2>
+<p class="muted" style="margin-bottom: 0.8rem">
+  Anotá la plata que sacás del cajón. Se descuenta de lo que debería haber en el arqueo y queda en el cierre del día.
+</p>
+<form [formGroup]="f" (ngSubmit)="guardar()" novalidate>
+  <label class="campo"
+    >¿Cuánto sacás? ($)
+    <input class="in num" data-foco formControlName="monto" inputmode="numeric" placeholder="Ej: 50.000" aria-describedby="err-monto" />
+    <app-error-campo id="err-monto" [control]="f.controls.monto" />
+  </label>
+  <label class="campo" style="margin-top: 0.8rem"
+    >¿Para qué? <small>(opcional)</small>
+    <input class="in" formControlName="motivo" maxlength="120" placeholder="Ej: Fin del turno mañana" />
+  </label>
+  <div class="chips" style="margin-top: 0.5rem">
+    @for (m of motivos; track m) {
+      <button type="button" class="chip" [attr.aria-pressed]="f.controls.motivo.value === m" (click)="f.controls.motivo.setValue(m)">
+        {{ m }}
+      </button>
+    }
+  </div>
+  <div class="pie">
+    <button type="button" class="btn btn-suave" (click)="ui.cerrar()">Cancelar</button>
+    <button class="btn btn-red" type="submit" [disabled]="ui.ocupado()"><app-icono nombre="check" />Anotar retiro</button>
+  </div>
+</form>

@@ -1,0 +1,20 @@
+/* Estilos propios de este componente (Angular los encapsula: no afectan a otras pantallas). */
+.prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:.9rem}
+@media (max-width:900px){
+  .prods{grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr))}
+}
+@media (max-width:700px){
+  .prods{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+}
+@media (max-width:430px){
+  .prods{grid-template-columns:minmax(0,1fr);gap:.5rem}
+}
+/* Barra "Ver la venta" (solo cuando la venta queda abajo, en pantallas chicas) */
+.ir-venta{display:none}
+@media (max-width:1000px){
+  .ir-venta{display:flex;position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:15;width:min(560px,calc(100vw - 24px));align-items:center;justify-content:space-between;gap:1rem;padding:.9rem 1.2rem;border:0;border-radius:14px;background:var(--rojo);color:#fff;font-size:1.05rem;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
+  .ir-venta b{font-size:1.25rem}
+}
+@media (max-width:600px){
+  .ir-venta{bottom:calc(84px + env(safe-area-inset-bottom))}
+}

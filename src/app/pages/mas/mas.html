@@ -1,0 +1,157 @@
+<div class="titulo-pag"><h1>Más</h1></div>
+
+<div class="card">
+  <h2 style="margin-bottom: 0.2rem">Registro de acciones</h2>
+  <p class="muted" style="margin-bottom: 0.7rem">Quién hizo qué y a qué hora. Si algo no cierra, acá se ve.</p>
+  <div class="chips" style="margin-bottom: 0.6rem">
+    @for (c of categorias; track c[0]) {
+      <button type="button" class="chip" [attr.aria-pressed]="filtro() === c[0]" (click)="filtrar(c[0])">{{ c[1] }}</button>
+    }
+  </div>
+  @for (l of lista().slice(0, cuantos()); track $index) {
+    <div class="log-fila">
+      <span class="h num">{{ cuando(l) }}</span><span>{{ quien(l) }}</span>
+      <span
+        ><b>{{ l.accion }}</b>
+        @if (l.detalle) {
+          · <span class="muted">{{ l.detalle }}</span>
+        }
+      </span>
+    </div>
+  } @empty {
+    <app-estado-vacio>Todavía no hay acciones registradas.</app-estado-vacio>
+  }
+  @if (lista().length > cuantos()) {
+    <div style="text-align: center; margin-top: 0.8rem">
+      <button type="button" class="btn btn-suave btn-sm" (click)="cuantos.set(cuantos() + 60)">Ver más</button>
+    </div>
+  }
+</div>
+
+<div class="card" style="margin-top: 1rem">
+  <h2 style="margin-bottom: 0.6rem">Seguridad</h2>
+  <form id="form-clave" class="form-grid" [formGroup]="fClave" (ngSubmit)="guardarClave()" novalidate>
+    <label class="campo"
+      >Cambiar la clave de
+      <select class="in" formControlName="quien">
+        <option value="dueno">Dueño</option>
+        <option value="cajero">Cajero/a</option>
+      </select>
+    </label>
+    <label class="campo"
+      >Clave nueva (4 números)
+      <input
+        class="in num"
+        formControlName="clave"
+        inputmode="numeric"
+        maxlength="4"
+        autocomplete="off"
+        placeholder="Ej: 4821"
+        aria-describedby="err-clave"
+      />
+      <app-error-campo id="err-clave" [control]="fClave.controls.clave" />
+    </label>
+    <div class="full"><button class="btn btn-suave btn-sm" type="submit" [disabled]="ui.ocupado()">Guardar clave</button></div>
+  </form>
+  <p class="muted" style="margin-top: 0.6rem; font-size: 0.9rem">
+    Las claves se guardan cifradas en la base de datos y ahí se verifican. Después de varios intentos fallidos se bloquea por 5 minutos.
+  </p>
+</div>
+
+<div class="card" style="margin-top: 1rem">
+  <h2 style="margin-bottom: 0.6rem">Ganancia mínima de las recetas</h2>
+  <form id="form-margen" class="fila" [formGroup]="fMargen" (ngSubmit)="guardarMargen()" novalidate>
+    <label class="campo" style="max-width: 220px"
+      >Quiero ganar al menos (%)
+      <input class="in num" formControlName="margen" inputmode="numeric" aria-describedby="err-margen" />
+      <app-error-campo id="err-margen" [control]="fMargen.controls.margen" />
+    </label>
+    <button class="btn btn-suave btn-sm" type="submit" style="align-self: flex-end">Guardar</button>
+  </form>
+  <p class="muted" style="margin-top: 0.5rem; font-size: 0.9rem">
+    Si una receta gana menos que esto, el sistema te avisa y te sugiere un precio.
+  </p>
+</div>
+
+<div class="card" style="margin-top: 1rem">
+  <h2 style="margin-bottom: 0.2rem">Resumen diario por WhatsApp</h2>
+  <p class="muted" style="margin-bottom: 0.7rem">
+    Todas las noches a las 21:00 llega un mensaje con lo vendido, la ganancia, lo que falta comprar y lo que está por vencer.
+  </p>
+  <details class="pasos-wa">
+    <summary>Cómo activarlo (una sola vez)</summary>
+    <ol>
+      <li>
+        Entrá a <b>callmebot.com</b> y buscá "WhatsApp": ahí está el número del bot. Agendalo en el celular que va a recibir el resumen.
+      </li>
+      <li>Desde ese WhatsApp, mandale al bot: <b>I allow callmebot to send me messages</b></li>
+      <li>En un par de minutos te contesta con tu <b>clave (APIKEY)</b>. Escribila abajo y tocá Guardar.</li>
+    </ol>
+    <p class="muted">CallMeBot es gratis para uso personal. Más adelante se puede pasar a la API oficial de WhatsApp.</p>
+  </details>
+  <form id="form-wa" class="form-grid" [formGroup]="fWa" (ngSubmit)="guardarWhatsapp()" novalidate>
+    <label class="campo"
+      >Número de WhatsApp
+      <input
+        class="in num"
+        formControlName="numero"
+        inputmode="tel"
+        autocomplete="off"
+        placeholder="Ej: 381 210 2630"
+        aria-describedby="err-wa-num"
+      />
+      <app-error-campo id="err-wa-num" [control]="fWa.controls.numero" />
+    </label>
+    <label class="campo"
+      >Clave de CallMeBot (APIKEY)
+      <small>{{ wa()?.tiene_clave ? 'Ya hay una guardada. Dejalo vacío para no cambiarla' : 'La que te manda el bot' }}</small>
+      <input class="in num" formControlName="apikey" type="password" autocomplete="off" aria-describedby="err-wa-clave" />
+      <app-error-campo id="err-wa-clave" [control]="fWa.controls.apikey" />
+    </label>
+    <label class="check full"><input type="checkbox" formControlName="activo" /> Mandar el resumen todas las noches</label>
+    <div class="full fila">
+      <button class="btn btn-suave btn-sm" type="submit" [disabled]="ui.ocupado()">Guardar</button>
+      @if (wa()?.tiene_clave) {
+        <button class="btn btn-suave btn-sm" type="button" [disabled]="ui.ocupado()" (click)="probarWhatsapp()">
+          <app-icono nombre="wa" />Mandar uno de prueba
+        </button>
+      }
+    </div>
+  </form>
+  @if (wa()?.ultimo_envio; as u) {
+    <p class="muted" style="margin-top: 0.6rem; font-size: 0.9rem">
+      Último envío: {{ u | date: 'dd/MM HH:mm' }} ·
+      @switch (wa()?.estado) {
+        @case ('ok') {
+          <b class="pos">llegó bien</b>
+        }
+        @case ('enviando') {
+          mandando…
+        }
+        @default {
+          <b class="neg">no se pudo mandar</b> ({{ wa()?.estado }})
+        }
+      }
+    </p>
+  }
+</div>
+
+<div class="card" style="margin-top: 1rem">
+  <h2 style="margin-bottom: 0.2rem">Primeros pasos</h2>
+  <p class="muted" style="margin-bottom: 0.7rem">
+    Paso a paso para cargar tus productos, mercadería y recetas reales ({{ guia.progreso() }}).
+  </p>
+  <a class="btn btn-suave btn-sm" routerLink="/primeros-pasos">Abrir primeros pasos</a>
+</div>
+
+<div class="card" style="margin-top: 1rem">
+  <h2 style="margin-bottom: 0.2rem">Copia de seguridad</h2>
+  <p class="muted" style="margin-bottom: 0.7rem">
+    La base de datos hace sola una copia completa todas las noches (y otra en GitHub). Si querés, descargá la última en un archivo.
+  </p>
+  <div class="fila">
+    <button type="button" class="btn btn-suave" (click)="copia()"><app-icono nombre="desc2" />Descargar copia</button>
+  </div>
+</div>
+
+<app-tutorial titulo="Cómo usar esta pantalla" [pasos]="tutorial" />

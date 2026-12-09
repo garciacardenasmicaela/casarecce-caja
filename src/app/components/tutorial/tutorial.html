@@ -1,0 +1,17 @@
+<details class="tuto" [open]="!prefs.tutorialCerrado()" (toggle)="alCambiar($event)">
+  <summary>
+    <app-icono nombre="info" /><span>{{ titulo() }}</span
+    ><small>Tocá para mostrar u ocultar</small>
+  </summary>
+  <ol>
+    @for (paso of pasos(); track paso[0]; let i = $index) {
+      <li>
+        <span class="n">{{ i + 1 }}</span>
+        <div>
+          <b>{{ paso[0] }}</b>
+          <p>{{ paso[1] }}</p>
+        </div>
+      </li>
+    }
+  </ol>
+</details>

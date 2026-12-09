@@ -1,0 +1,44 @@
+@if (ui.ventana(); as v) {
+  <!-- Tocar el fondo cierra (con teclado se cierra con Escape, ver modal.ts) -->
+  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+  <div id="modal" (click)="tocarFondo($event)">
+    <div
+      class="modal"
+      #caja
+      [class.ancho]="v.tipo === 'componente' && v.ancho"
+      role="dialog"
+      aria-modal="true"
+      tabindex="-1"
+      aria-labelledby="modal-titulo"
+    >
+      @switch (v.tipo) {
+        @case ('confirmar') {
+          <h2>{{ v.titulo }}</h2>
+          <p [innerHTML]="v.html"></p>
+          <div class="pie">
+            <button type="button" class="btn btn-suave" (click)="ui.cerrar()">No, volver</button>
+            <button
+              type="button"
+              class="btn"
+              [class.btn-red]="v.peligro"
+              [class.btn-verde]="!v.peligro"
+              (click)="aceptar(v.accion)"
+              data-foco
+            >
+              {{ v.si }}
+            </button>
+          </div>
+        }
+        @case ('pin') {
+          <h2>{{ v.titulo }}</h2>
+          <p class="muted" style="margin-bottom: 0.6rem">{{ v.sub }}</p>
+          <app-pad-pin [verificar]="v.verificar" />
+          <div class="pie"><button type="button" class="btn btn-suave" (click)="ui.cerrar()">Cancelar</button></div>
+        }
+        @case ('componente') {
+          <ng-container *ngComponentOutlet="v.componente; inputs: v.inputs ?? {}" />
+        }
+      }
+    </div>
+  </div>
+}

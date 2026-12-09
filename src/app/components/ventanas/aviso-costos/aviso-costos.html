@@ -1,0 +1,27 @@
+<h2>Subió el precio de {{ insumo().nombre }}</h2>
+<p class="muted" style="margin-bottom: 0.7rem">
+  De <app-pesos [v]="antes()" /> a <app-pesos [v]="insumo().costo" /> (+{{ suba() }}%). Estas recetas ahora ganan menos del
+  {{ datos.config().margen }}%:
+</p>
+<table class="tabla">
+  <thead>
+    <tr>
+      <th>Producto</th>
+      <th class="d">Gana ahora</th>
+      <th class="d">Precio sugerido</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (r of afectadas(); track r.id) {
+      <tr>
+        <td>{{ nombre(r.prod) }}</td>
+        <td class="d num">{{ datos.margen(r) * 100 | number: '1.0-0' }}%</td>
+        <td class="d num"><app-pesos [v]="datos.precioSugerido(r)" /></td>
+      </tr>
+    }
+  </tbody>
+</table>
+<div class="pie">
+  <button type="button" class="btn btn-suave" (click)="ui.cerrar()">Entendido</button>
+  <button type="button" class="btn btn-red" (click)="verRecetas()">Ver recetas</button>
+</div>

@@ -1,0 +1,9 @@
+/* Estilos propios de este componente (Angular los encapsula: no afectan a otras pantallas). */
+:host{width:100%;display:grid;gap:.8rem;justify-items:center}
+.pad-puntos{display:flex;gap:.8rem;margin:.3rem 0}
+.pad-puntos i{width:16px;height:16px;border-radius:50%;border:2px solid var(--carbon)}
+.pad-puntos i.on{background:var(--carbon)}
+.pad-err{color:var(--rojo-700);font-weight:600;min-height:1.4em}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:.6rem}
+.pad button{height:64px;border-radius:12px;border:1px solid #D9D8E0;background:#fff;font-size:1.4rem;font-weight:600}
+.pad button:hover{border-color:var(--carbon)}

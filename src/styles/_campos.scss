@@ -1,0 +1,25 @@
+input, select, textarea{font:inherit;color:inherit;font-family:var(--font)}
+label.campo{display:grid;gap:.35rem}
+label.campo small{font-weight:400;color:var(--ink-soft);font-size:.95rem}
+.in, select.in{width:100%;padding:0 1rem;border:2px solid var(--beige);background:#fff;min-height:48px;border-width:1px;border-radius:10px;font-size:1rem}
+.in:focus, select.in:focus{outline:none}
+.buscador{position:relative}
+.buscador svg.i{position:absolute;top:50%;transform:translateY(-50%);color:var(--ink-soft);left:.95rem;width:1.1em;height:1.1em}
+.chip[aria-selected="true"]{background:var(--carbon);border-color:var(--carbon);color:var(--crema)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.form-grid .full{grid-column:1/-1}
+.pestanas button[aria-selected="true"]{background:#fff;color:var(--carbon);font-weight:600;box-shadow:0 1px 3px rgba(30,27,40,.12)}
+/* Borde de los campos #8A8697: 3,5:1 sobre blanco, para que se vea dónde escribir (mínimo 3:1) */
+.in, select.in{border-color:#8A8697}
+.in:focus, select.in:focus{border-color:var(--carbon);box-shadow:0 0 0 3px rgba(60,56,71,.12)}
+.buscador .in{border-radius:12px;padding-left:2.8rem;min-height:56px}
+label.campo{font-weight:500;font-size:.95rem}
+.buscador .in{font-size:1.1rem}
+@media (max-width:700px){
+  .form-grid{grid-template-columns:1fr}
+}
+/* Campo con error (formularios): borde rojo y el mensaje abajo (ver app-error-campo) */
+.in.ng-invalid.ng-touched, select.in.ng-invalid.ng-touched{border-color:var(--rojo);box-shadow:0 0 0 3px rgba(221,19,35,.12)}
+.check{display:flex;align-items:center;gap:.6rem;font-weight:500;flex-wrap:wrap}
+.check input{width:22px;height:22px;accent-color:var(--rojo)}
+.check small{flex-basis:100%;color:var(--ink-soft);font-weight:400}

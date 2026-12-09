@@ -1,0 +1,32 @@
+<div class="card">
+  <h2 style="margin-bottom: 0.2rem">Producto por producto</h2>
+  <p class="muted" style="margin-bottom: 0.8rem">Qué se fabricó, cuánto costó y cuánto se gana con cada caja vendida.</p>
+  @if (filas().length) {
+    <div class="prod-h">
+      @for (x of filas(); track x.p.id) {
+        <div class="ph">
+          <div class="ph-t">
+            <b>{{ x.p.nombre }}</b>
+            <span class="num" [class.pos]="x.g >= 0" [class.neg]="x.g < 0"
+              >{{ x.g >= 0 ? '+' : '−' }} <app-pesos [v]="x.g < 0 ? -x.g : x.g" /><small>ganancia</small></span
+            >
+          </div>
+          <div class="ph-d">
+            <span><small>Fabricado</small>{{ x.fab }} u.</span>
+            <span><small>Costó fabricar</small><app-pesos [v]="x.costoFab" /></span>
+            <span><small>Vendido</small>{{ x.vend }} u.</span>
+            <span><small>Ventas</small><app-pesos [v]="x.ventas" /></span>
+            <span><small>Costo de una caja</small><app-pesos [v]="x.cu" /></span>
+            <span><small>Precio de una caja</small><app-pesos [v]="x.p.precio" /></span>
+            <span class="gu"
+              ><small>Gana por caja</small
+              ><b class="num" [class.pos]="x.gu >= 0" [class.neg]="x.gu < 0"><app-pesos [v]="x.gu" /> · {{ x.pct }}%</b></span
+            >
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <app-estado-vacio>Sin movimientos en este período.</app-estado-vacio>
+  }
+</div>

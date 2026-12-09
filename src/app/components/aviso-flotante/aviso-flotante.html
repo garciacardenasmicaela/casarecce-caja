@@ -1,0 +1,19 @@
+<div
+  id="aviso"
+  role="status"
+  [class.ver]="ui.mensaje()"
+  [class.error]="ui.mensaje()?.error"
+  [class.grande]="ui.mensaje()?.grande"
+  [style.pointer-events]="ui.mensaje()?.botones?.length ? 'auto' : 'none'"
+>
+  @if (ui.mensaje(); as m) {
+    <app-icono [nombre]="m.error ? 'alert' : 'check'" /><span>{{ m.texto }}</span>
+    @for (b of m.botones; track b.texto) {
+      <button type="button" class="aviso-b" [class.principal]="b.principal" (click)="b.accion(); ui.cerrarMensaje()">{{ b.texto }}</button>
+    }
+    @if (m.grande && m.botones.length) {
+      <!-- Barra que se achica: el tiempo que queda para tocar "Deshacer" -->
+      <i class="tiempo" aria-hidden="true" [style.animation-duration.s]="m.segundos"></i>
+    }
+  }
+</div>

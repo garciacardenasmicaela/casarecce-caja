@@ -1,0 +1,14 @@
+<app-icono [nombre]="aviso().icono" />
+<div [innerHTML]="aviso().html"></div>
+@if (aviso().boton; as b) {
+  @if (b.accion) {
+    <button type="button" class="btn btn-suave btn-sm" (click)="b.accion()">{{ b.texto }}</button>
+  } @else {
+    <button type="button" class="btn btn-suave btn-sm" [routerLink]="b.ruta" [queryParams]="b.params">{{ b.texto }}</button>
+  }
+}
+@if (borrable()) {
+  <button type="button" class="aviso-borrar" title="Borrar este aviso" aria-label="Borrar este aviso" (click)="borrar.emit()">
+    <app-icono nombre="x" />
+  </button>
+}

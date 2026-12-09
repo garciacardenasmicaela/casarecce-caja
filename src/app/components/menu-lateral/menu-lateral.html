@@ -1,0 +1,32 @@
+<aside class="side" [class.chica]="prefs.menuChico()">
+  <a class="logo" routerLink="/inicio" aria-label="Casarecce, dulces y pastas">
+    <svg class="mono" aria-hidden="true"><use href="#mono" /></svg>
+    <span class="logo-text" aria-hidden="true">
+      <span class="lt-top">DULCES &amp; PASTAS</span>
+      <span class="lt-main"
+        >C<svg class="tri"><use href="#tri" /></svg>S<svg class="tri"><use href="#tri" /></svg>RECCE</span
+      >
+      <span class="lt-bot">SISTEMA DE GESTIÓN</span>
+    </span>
+  </a>
+
+  <nav id="nav" aria-label="Secciones">
+    @for (item of items(); track item.ruta) {
+      <button type="button" [routerLink]="item.ruta" routerLinkActive ariaCurrentWhenActive="page" [title]="item.texto">
+        <app-icono [nombre]="item.icono" /><span>{{ item.texto }}</span>
+      </button>
+    }
+  </nav>
+
+  <div class="side-pie">
+    <button type="button" class="user-chip" aria-label="Cambiar de usuario" (click)="sesion.salir()">
+      <span class="av">{{ sesion.nombre().charAt(0) }}</span>
+      <div>
+        <b>{{ sesion.nombre() }}</b><small>Cambiar usuario</small>
+      </div>
+    </button>
+    <button type="button" (click)="prefs.menuChico.set(!prefs.menuChico())" aria-label="Achicar o agrandar el menú">
+      <app-icono nombre="izq" /><span>{{ prefs.menuChico() ? 'Agrandar menú' : 'Achicar menú' }}</span>
+    </button>
+  </div>
+</aside>

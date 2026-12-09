@@ -1,0 +1,96 @@
+@switch (h.tipo()) {
+  @case ('dia') {
+    @let d = dia();
+    @if (d.c; as c) {
+      <div class="cierre ok">
+        <div class="cierre-cab">
+          <app-icono nombre="check" />
+          <div>
+            <b>Día cerrado</b><span>Se cerró solo a las 00:00 del {{ d.cerroEl }}. Ya no se puede modificar.</span>
+          </div>
+        </div>
+        <div class="cierre-grid">
+          @for (m of medios; track m.id) {
+            <div>
+              <small>{{ m.nombre }}</small><b class="num"><app-pesos [v]="c.porMedio[m.id].m" /></b
+              ><span class="muted"> · {{ c.porMedio[m.id].n }}</span>
+            </div>
+          }
+        </div>
+        <p class="muted" style="margin-top: 0.5rem">
+          Efectivo cobrado: <b class="num"><app-pesos [v]="c.porMedio.efectivo.m" /></b> — es lo que tendría que haber en el cajón además
+          del fondo inicial{{ c.retiros ? ', menos lo retirado' : '' }}.
+          @if (c.retiros) {
+            <br />Retiros de efectivo: <b class="num"><app-pesos [v]="c.retiros" /></b>
+          }
+        </p>
+        @if (d.arqueo; as aq) {
+          <p style="margin-top: 0.4rem">
+            <b>Arqueo:</b> contado <app-pesos [v]="aq.contado" /> · esperado <app-pesos [v]="aq.esperado" /> ·
+            @if (aq.contado === aq.esperado) {
+              coincide
+            } @else if (aq.contado > aq.esperado) {
+              sobraron <app-pesos [v]="aq.contado - aq.esperado" />
+            } @else {
+              faltaron <app-pesos [v]="aq.esperado - aq.contado" />
+            }
+          </p>
+        } @else {
+          <p class="muted" style="margin-top: 0.4rem">Ese día no se hizo arqueo.</p>
+        }
+      </div>
+    } @else if (d.abierto) {
+      <div class="cierre abierto">
+        <div class="cierre-cab">
+          <app-icono nombre="info" />
+          <div>
+            <b>Día abierto</b><span>Se cierra solo a las 00:00 (faltan {{ d.faltan }}).</span>
+          </div>
+        </div>
+      </div>
+    }
+  }
+  @case ('año') {
+    @let a = anio();
+    @if (a.c; as c) {
+      <div class="cierre ok">
+        <div class="cierre-cab">
+          <app-icono nombre="check" />
+          <div>
+            <b>Año {{ a.y }} cerrado</b><span>Cerró solo el 31/12 a las 23:59. El {{ a.y + 1 }} empezó en cero.</span>
+          </div>
+        </div>
+        <div class="cierre-grid">
+          @if (c.stock; as s) {
+            <div>
+              <small>Mercadería en stock al cierre</small><b class="num"><app-pesos [v]="s.mercaderiaValor" /></b
+              ><span class="muted"> · {{ s.mercaderiaItems }} ítems</span>
+            </div>
+            <div>
+              <small>Productos en stock al cierre</small><b class="num"><app-pesos [v]="s.productosValor" /></b
+              ><span class="muted"> · {{ s.productosUnidades }} unidades (a costo)</span>
+            </div>
+          } @else {
+            <div>
+              <small>Balance de stock</small><b>No disponible</b><span class="muted"> · es un año de ejemplo anterior al sistema</span>
+            </div>
+          }
+        </div>
+      </div>
+    } @else if (a.enCurso) {
+      <div class="cierre abierto">
+        <div class="cierre-cab">
+          <app-icono nombre="info" />
+          <div>
+            <b>Año en curso</b><span>Se cierra solo el 31/12 a las 23:59 ({{ a.falta }}).</span>
+          </div>
+        </div>
+      </div>
+    }
+  }
+  @default {
+    <p class="muted" style="margin: -0.5rem 0 1rem">
+      Días cerrados en este período: <b>{{ cerrados().n }}</b> de {{ cerrados().total }}.
+    </p>
+  }
+}

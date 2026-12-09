@@ -1,0 +1,4 @@
+/* Estilos propios de este componente (Angular los encapsula: no afectan a otras pantallas). */
+.rol-btn{width:100%;min-height:76px;border:1px solid #D9D8E0;border-radius:14px;background:#fff;font-size:1.2rem;font-weight:600;display:flex;align-items:center;justify-content:center;gap:.8rem}
+.rol-btn:hover{border-color:var(--carbon);box-shadow:var(--sombra)}
+.link-b{background:none;border:0;padding:0;color:var(--ink-soft);text-decoration:underline;font-size:inherit;cursor:pointer}

@@ -1,0 +1,21 @@
+/* ==========================================================================
+   Estilos globales de Casarecce Caja
+   Son los mismos del diseño (index.html), separados por tema.
+   Los estilos propios de cada pantalla o componente están en su carpeta.
+   ========================================================================== */
+@use 'variables';
+@use 'fuentes';
+@use 'base';
+@use 'botones';
+@use 'campos';
+@use 'chips-pestanas';
+@use 'tarjetas-listas';
+@use 'kpis';
+@use 'medios';
+@use 'tablas';
+@use 'eventos';
+@use 'cierres';
+@use 'impresion';
+@use 'ventanas';
+@use 'compartidos';
+@use 'angular';

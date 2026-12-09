@@ -1,0 +1,12 @@
+/* Estilos propios de este componente (Angular los encapsula: no afectan a otras pantallas). */
+.recetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:1rem}
+.receta{display:grid;gap:.6rem;align-content:start}
+.receta h3{line-height:1.15;font-size:1.05rem;font-weight:600;font-family:var(--font-display)}
+@media (max-width:700px){
+  .receta .fila{min-width:0}
+  .receta h3{overflow-wrap:anywhere}
+  .receta{min-width:0}
+}
+@media (max-width:700px){
+  .recetas{grid-template-columns:minmax(0,1fr)}
+}

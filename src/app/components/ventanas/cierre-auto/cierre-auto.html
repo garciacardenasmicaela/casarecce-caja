@@ -1,0 +1,54 @@
+@if (cAnio(); as c) {
+  <h2>¡Se cerró el año {{ anio() }}!</h2>
+  <p class="muted" style="margin-bottom: 0.9rem">
+    Cerró solo el 31/12 a las 23:59. Hoy arranca el {{ anio()! + 1 }} en cero (el stock se mantiene).
+  </p>
+  <div class="kpis kpis3" style="margin-bottom: 0.8rem">
+    <div class="kpi">
+      <small>Vendiste en el año</small><b class="num"><app-pesos [v]="c.ventas" /></b>
+    </div>
+    <div class="kpi">
+      <small>Gastaste en mercadería</small><b class="num"><app-pesos [v]="c.compras" /></b>
+    </div>
+    <div class="kpi ganancia">
+      <small>Ganancia</small><b class="num"><app-pesos [v]="c.ganancia" /></b>
+    </div>
+  </div>
+  <div class="pie">
+    <button type="button" class="btn btn-suave" (click)="ui.cerrar()">Entendido</button>
+    <button type="button" class="btn btn-red" (click)="verAnio()">Ver el cierre del año</button>
+  </div>
+} @else {
+  @let c = cDia();
+  <h2>Se cerró el día automáticamente</h2>
+  <p class="muted" style="margin-bottom: 0.9rem">
+    {{ fecha() }} · cerró a las 00:00
+    @if (nuevos().dias.length > 1) {
+      · también se cerraron {{ nuevos().dias.length - 1 }} días anteriores
+    }
+  </p>
+  <div class="kpis kpis3" style="margin-bottom: 0.8rem">
+    <div class="kpi">
+      <small>Vendiste</small><b class="num"><app-pesos [v]="c.ventas" /></b>
+      <p>{{ c.nVentas }} ventas</p>
+    </div>
+    <div class="kpi ganancia">
+      <small>Ganancia</small><b class="num"><app-pesos [v]="c.ganancia" /></b>
+    </div>
+    <div class="kpi">
+      <small>Efectivo cobrado</small><b class="num"><app-pesos [v]="c.porMedio.efectivo.m" /></b>
+      <p>
+        @if (c.retiros) {
+          se retiraron <app-pesos [v]="c.retiros" />
+        } @else {
+          para contar el cajón
+        }
+      </p>
+    </div>
+  </div>
+  <p class="muted">Hoy la caja empezó en cero.</p>
+  <div class="pie">
+    <button type="button" class="btn btn-suave" (click)="ui.cerrar()">Entendido</button>
+    <button type="button" class="btn btn-red" (click)="verDia()">Ver el cierre completo</button>
+  </div>
+}

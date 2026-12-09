@@ -1,0 +1,44 @@
+/* Estilos propios de este componente (Angular los encapsula: no afectan a otras pantallas). */
+:host{position:relative;display:grid;text-align:left;background:var(--papel);align-content:space-between;box-shadow:none;border-radius:12px;gap:.5rem;min-height:140px;border:2px solid #D9D8E0}
+:host([disabled]){opacity:.5;cursor:not-allowed;background:var(--crema-2)}
+:host .st{color:var(--ink-soft)}
+:host(:hover:not([disabled])){transform:none;box-shadow:var(--sombra);border-color:var(--rojo)}
+:host .nom{line-height:1.3;padding-right:1.5rem;font-size:1.15rem}
+:host .pre{color:var(--carbon);font-size:1.55rem;font-family:var(--font);font-weight:800;font-variant-numeric:tabular-nums lining-nums}
+:host{padding:1.1rem}
+:host .st{font-size:.95rem}
+:host .nom{font-weight:600}
+:host .foto{display:block;width:100%;height:84px;object-fit:cover;border-radius:8px;background:var(--beige-200)}
+:host .foto-v{display:grid;place-items:center;color:#B8B5C4}
+@media (max-width:700px){
+  :host{min-height:120px;padding:.8rem}
+  :host .nom{font-size:1rem}
+  :host .pre{font-size:1.25rem}
+}
+
+:host(.sin){opacity:.6;background:var(--crema-2)}
+:host .pm{display:flex;align-items:center;gap:.5rem;margin-top:.35rem}
+:host .pm-b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--carbon);color:#fff;font-size:1.5rem;font-weight:700;line-height:1;cursor:pointer;user-select:none;flex:none}
+:host .pm-b[aria-disabled=true]{background:#B8B5C4;cursor:not-allowed}
+:host .pm b{min-width:2ch;text-align:center;font-size:1.25rem}
+:host .sin-stock{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-6deg);background:var(--rojo);color:#fff;font-weight:800;letter-spacing:.05em;padding:.4rem .9rem;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap;font-size:1rem}
+@media (max-width:700px){
+  :host .pm-b{width:40px;height:40px}
+}
+@media (max-width:600px){
+  :host .pm{gap:.3rem}
+  :host .pm-b{width:36px;height:36px;font-size:1.2rem}
+  :host .pm b{font-size:1.05rem;min-width:1.6ch}
+}
+/* Celular: una fila por producto (foto chica a la izquierda) para no scrollear tanto */
+@media (max-width:430px){
+  :host{min-height:0;padding:.7rem;column-gap:.8rem;row-gap:.15rem;align-items:center;grid-template-columns:minmax(0,1fr) auto}
+  :host(:has(.foto)){grid-template-columns:64px minmax(0,1fr) auto}
+  :host .foto{grid-column:1;grid-row:1 / span 2;width:64px;height:64px;margin:0}
+  :host .nom{grid-column:-3;grid-row:1;padding-right:0;align-self:end}
+  :host .precio{grid-column:-3;grid-row:2;align-self:start}
+  :host .precio br{display:none}
+  :host .precio .st{margin-left:.5rem}
+  :host .pm{grid-column:-2;grid-row:1 / span 2;margin:0;width:auto}
+  :host .pm-b{width:40px;height:40px}
+}

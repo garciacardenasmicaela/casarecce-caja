@@ -1,0 +1,15 @@
+/* Estilos propios de este componente (Angular los encapsula: no afectan a otras pantallas). */
+.tuto{margin-top:2.2rem;background:#fff;border:1px solid #E8E7EE;border-radius:14px;box-shadow:var(--sombra)}
+.tuto summary{display:flex;align-items:center;gap:.7rem;padding:1rem 1.25rem;cursor:pointer;font-weight:600;font-size:1.05rem;list-style:none}
+.tuto summary::-webkit-details-marker{display:none}
+.tuto summary small{margin-left:auto;font-weight:400;color:var(--ink-soft);font-size:.85rem}
+.tuto ol{list-style:none;margin:0;padding:.2rem 1.25rem 1.25rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:1rem 1.6rem;border-top:1px solid #EFEEF3;padding-top:1.1rem}
+.tuto li{display:flex;gap:.8rem;align-items:flex-start}
+.tuto .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--carbon);color:#fff;display:grid;place-items:center;font-size:.85rem;font-weight:600}
+.tuto li b{display:block;font-weight:600;margin-bottom:.1rem}
+.tuto li p{color:#5A5666;font-size:.95rem;line-height:1.45}
+@media (max-width:700px){
+  .tuto summary{padding:.8rem 1rem;flex-wrap:wrap}
+  .tuto summary small{margin-left:0;width:100%;padding-left:2rem}
+  .tuto ol{padding:1rem}
+}

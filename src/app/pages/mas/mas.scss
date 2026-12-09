@@ -1,0 +1,9 @@
+/* Estilos propios de este componente (Angular los encapsula: no afectan a otras pantallas). */
+.log-fila{display:grid;grid-template-columns:110px 90px minmax(0,1fr);gap:.8rem;padding:.55rem 0;border-bottom:1px solid #EFEEF3;font-size:.95rem}
+.log-fila .h{color:var(--ink-soft)}
+@media (max-width:700px){
+  .log-fila{grid-template-columns:minmax(0,1fr);gap:.1rem}
+}
+.pasos-wa{margin-bottom:.8rem}
+.pasos-wa summary{cursor:pointer;font-weight:600}
+.pasos-wa ol{margin:.5rem 0 .3rem 1.2rem;display:grid;gap:.3rem}

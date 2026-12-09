@@ -1,0 +1,39 @@
+{
+  "name": "casarecce-caja",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "start": "ng serve",
+    "build": "ng build",
+    "test": "npm run test:unit",
+    "test:unit": "tsc -p tsconfig.spec.json && node -e \"require('fs').writeFileSync('.test-build/package.json','{\\\"type\\\":\\\"module\\\"}')\" && node --import ./test/register.mjs --test \".test-build/test/**/*.spec.js\"",
+    "e2e": "playwright test",
+    "lint": "eslint \"src/**/*.{ts,html}\" \"test/**/*.ts\" \"e2e/**/*.ts\"",
+    "format": "prettier --write \"src/**/*.{ts,html}\" \"test/**/*.ts\" \"e2e/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.{ts,html}\" \"test/**/*.ts\" \"e2e/**/*.ts\""
+  },
+  "dependencies": {
+    "@angular/common": "^20.0.0",
+    "@angular/compiler": "^20.0.0",
+    "@angular/core": "^20.0.0",
+    "@angular/forms": "^20.0.0",
+    "@angular/platform-browser": "^20.0.0",
+    "@angular/router": "^20.0.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0",
+    "zone.js": "~0.15.0",
+    "@supabase/supabase-js": "^2.118.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^20.0.0",
+    "@angular/cli": "^20.0.0",
+    "@angular/compiler-cli": "^20.0.0",
+    "@eslint/js": "^9.30.0",
+    "@playwright/test": "^1.55.0",
+    "angular-eslint": "^20.1.0",
+    "eslint": "^9.30.0",
+    "prettier": "^3.6.0",
+    "typescript": "~5.8.2",
+    "typescript-eslint": "^8.38.0"
+  }
+}

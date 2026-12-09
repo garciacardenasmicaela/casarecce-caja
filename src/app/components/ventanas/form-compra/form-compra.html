@@ -1,0 +1,22 @@
+<h2>Cargar compra · {{ insumo().nombre }}</h2>
+<p class="muted" style="margin-bottom: 0.9rem">
+  Ahora tenés <b>{{ cantTxt(insumo().stock, insumo().unidad) }}</b>. Lo que cargues se suma.
+</p>
+<form [formGroup]="f" (ngSubmit)="guardar()" novalidate>
+  <div class="form-grid">
+    <label class="campo"
+      >¿Cuánto compraste? ({{ insumo().unidad === 'u' ? 'unidades' : insumo().unidad }})
+      <input class="in num" formControlName="cant" inputmode="decimal" placeholder="Ej: 20" aria-describedby="err-cant" />
+      <app-error-campo id="err-cant" [control]="f.controls.cant" />
+    </label>
+    <label class="campo"
+      >¿Cuánto pagaste en total? ($)
+      <input class="in num" formControlName="monto" inputmode="decimal" placeholder="Ej: 22.000" aria-describedby="err-monto" />
+      <app-error-campo id="err-monto" [control]="f.controls.monto" />
+    </label>
+  </div>
+  <div class="pie">
+    <button type="button" class="btn btn-suave" (click)="ui.cerrar()">Cancelar</button>
+    <button class="btn btn-red" type="submit" [disabled]="ui.ocupado()"><app-icono nombre="check" />Sumar al stock</button>
+  </div>
+</form>

@@ -1,0 +1,7 @@
+/* Estilos propios de este componente (Angular los encapsula: no afectan a otras pantallas). */
+.dia-cab{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;background:#F5F5F8;border-radius:9px;padding:.5rem .8rem;margin:1rem 0 .2rem}
+.dia-cab b::first-letter{text-transform:uppercase}
+@media (max-width:700px){
+  .dia-cab{flex-direction:column;gap:.2rem}
+}
+.filtros{display:flex;gap:1.6rem 2.2rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:1rem}

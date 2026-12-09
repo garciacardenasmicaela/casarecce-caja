@@ -1,0 +1,21 @@
+.chips{display:flex;gap:.5rem;flex-wrap:wrap}
+.chip{border:2px solid var(--beige);background:var(--papel);color:var(--carbon)}
+.chip[aria-pressed="true"]{color:var(--crema)}
+.chip .n{opacity:.65;margin-left:.3rem}
+.pestanas{display:inline-flex;flex-wrap:wrap;border-radius:11px;padding:4px;gap:2px}
+.pestanas button{border:0;background:transparent;min-height:40px;padding:0 1.1rem;border-radius:8px;font-weight:500;font-size:.97rem;color:#4A4657}
+.pestanas{background:#ECEBF1}
+.chip{min-height:38px;padding:0 1rem;border-radius:9px;border-width:1px;font-weight:500;font-size:.95rem;border-color:#D9D8E0}
+.chip[aria-pressed="true"]{background:var(--carbon);border-color:var(--carbon)}
+.chip .n{font-weight:400}
+.chips .chip{min-height:46px;font-size:1.05rem;padding:0 1.2rem}
+.chip, .pestanas button{font-weight:600}
+@media (max-width:900px){
+  .pestanas{max-width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  .pestanas button{flex:none}
+}
+@media (max-width:700px){
+  .pestanas{flex-wrap:wrap;overflow:visible}
+  .pestanas button{flex:1 1 auto;text-align:center}
+  .chips{flex-wrap:wrap}
+}

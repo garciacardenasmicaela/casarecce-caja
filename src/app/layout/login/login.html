@@ -1,0 +1,19 @@
+<div id="login">
+  <div class="login-card">
+    <svg class="mono" aria-hidden="true"><use href="#mono" /></svg>
+    @if (quien(); as q) {
+      <h1>{{ roles[q] }}</h1>
+      <p class="muted">Tocá tu clave de 4 números</p>
+      <app-pad-pin [verificar]="verificar" />
+      <button type="button" class="btn btn-suave btn-sm" (click)="quien.set(null)">Cambiar</button>
+    } @else {
+      <h1>Casarecce</h1>
+      <p class="muted">¿Quién va a usar el sistema?</p>
+      <button type="button" class="rol-btn" (click)="quien.set('dueno')"><app-icono nombre="lock" />Soy el dueño</button>
+      <button type="button" class="rol-btn" (click)="quien.set('cajero')"><app-icono nombre="caja" />Soy cajero/a</button>
+      <button type="button" class="link-b" style="margin-top: 0.4rem; font-size: 0.85rem" (click)="desconectar()">
+        Desconectar esta computadora
+      </button>
+    }
+  </div>
+</div>

@@ -1,0 +1,5 @@
+/* Estilos propios de este componente (Angular los encapsula: no afectan a otras pantallas). */
+@media (max-width:700px){
+  .inicio-botones{grid-template-columns:1fr}
+}
+.inicio-botones{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-bottom:1.4rem}

@@ -1,0 +1,13 @@
+<h2>Fondo inicial de la caja</h2>
+<p class="muted" style="margin-bottom: 0.8rem">Con cuánta plata (billetes y monedas) empezás el día, para dar vuelto.</p>
+<form [formGroup]="f" (ngSubmit)="guardar()" novalidate>
+  <label class="campo"
+    >Fondo ($)
+    <input class="in num" formControlName="monto" inputmode="numeric" placeholder="Ej: 20.000" aria-describedby="err-monto" />
+    <app-error-campo id="err-monto" [control]="f.controls.monto" />
+  </label>
+  <div class="pie">
+    <button type="button" class="btn btn-suave" (click)="ui.cerrar()">Cancelar</button>
+    <button class="btn btn-red" type="submit" [disabled]="ui.ocupado()"><app-icono nombre="check" />Guardar</button>
+  </div>
+</form>

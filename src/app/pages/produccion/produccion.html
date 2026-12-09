@@ -1,0 +1,217 @@
+<div class="titulo-pag">
+  <h1>Día de producción</h1>
+  <button type="button" class="btn btn-suave" (click)="imprevisto()"><app-icono nombre="alert" />Registrar un imprevisto</button>
+</div>
+<div class="pasos">
+  @for (n of pasos; track n; let i = $index) {
+    <div class="paso" [class.act]="paso() === i + 1" [class.ok]="paso() > i + 1">
+      <span class="c">{{ paso() > i + 1 ? '✓' : i + 1 }}</span>{{ n }}
+    </div>
+  }
+</div>
+
+@switch (paso()) {
+  @case (1) {
+    <div class="card">
+      @for (x of tramo.de(recetas()); track x.r.id) {
+        <div class="prod-fila">
+          <div>
+            <b>{{ x.p.nombre }}</b><br /><span class="muted"
+              >Una tanda = {{ x.r.rinde }} {{ plural(x.p.unidad, x.r.rinde) }} · cuesta
+              <span class="num"><app-pesos [v]="x.cu" /></span> c/u</span
+            >
+          </div>
+          <div>
+            @if (x.max > 0) {
+              <span class="tag tag-ok">Podés hacer hasta {{ x.max }}</span>
+            } @else {
+              <span class="tag tag-no">Falta mercadería</span>
+            }
+          </div>
+          <div class="fila" style="flex-wrap: nowrap">
+            <input
+              class="in num"
+              style="text-align: center"
+              inputmode="numeric"
+              [attr.aria-label]="'Unidades de ' + x.p.nombre"
+              placeholder="0"
+              [value]="plan()[x.r.id] || ''"
+              (input)="escribir(x.r.id, $any($event.target).value)"
+            />
+            <button type="button" class="btn btn-suave btn-sm" [disabled]="!x.max" title="Poner el máximo" (click)="poner(x.r.id, x.max)">
+              Máx.
+            </button>
+          </div>
+        </div>
+      } @empty {
+        <p class="muted">Todavía no hay recetas de productos. Cargalas en Recetas.</p>
+      }
+      <app-ver-mas [total]="recetas().length" [tramo]="tramo" />
+    </div>
+    @if (preparaciones().length) {
+      <details class="card prep-adelantar" style="margin-top: 1rem">
+        <summary>
+          <b>Hacer masas y salsas por adelantado</b>
+          <span class="muted">(si no, se preparan solas cuando hacen falta)</span>
+        </summary>
+        @for (x of preparaciones(); track x.r.id) {
+          <div class="prod-fila">
+            <div>
+              <b>{{ x.i.nombre }}</b><br /><span class="muted"
+                >Una tanda = {{ x.r.rinde }} {{ x.unidad }} · cuesta <span class="num"><app-pesos [v]="x.cu" /></span> el {{ x.unidad }} ·
+                hay {{ cantTxt(x.i.stock, x.i.unidad) }}</span
+              >
+            </div>
+            <div>
+              @if (x.max > 0) {
+                <span class="tag tag-ok">Alcanza para {{ cantTxt(x.max, x.i.unidad) }}</span>
+              } @else {
+                <span class="tag tag-no">Falta mercadería</span>
+              }
+            </div>
+            <div class="fila" style="flex-wrap: nowrap">
+              <input
+                class="in num"
+                style="text-align: center"
+                inputmode="decimal"
+                [attr.aria-label]="x.unidad + ' de ' + x.i.nombre"
+                [placeholder]="x.unidad"
+                [value]="plan()[x.r.id] || ''"
+                (change)="escribir(x.r.id, $any($event.target).value)"
+              />
+              <button type="button" class="btn btn-suave btn-sm" [disabled]="!x.max" title="Poner el máximo" (click)="poner(x.r.id, x.max)">
+                Máx.
+              </button>
+            </div>
+          </div>
+        }
+      </details>
+    }
+    <div class="fila fila-sb" style="margin-top: 1rem">
+      <span class="muted">
+        @if (!calc().vacio) {
+          Fabricando <b>{{ calc().unidades }}</b> unidades · cuesta <b class="num"><app-pesos [v]="calc().costo" /></b>
+        } @else {
+          Todavía no elegiste nada
+        }
+      </span>
+      <button type="button" class="btn btn-red" [disabled]="calc().vacio" (click)="paso.set(2)">
+        Ver si me alcanza <app-icono nombre="der" />
+      </button>
+    </div>
+  }
+  @case (2) {
+    @let c = calc();
+    @if (c.alcanza) {
+      <div class="resumen-prod ok">
+        <app-icono nombre="check" />
+        <div>
+          ¡Te alcanza para todo!<br />
+          <span style="font-weight: 400"
+            >Costo de esta producción: <b class="num"><app-pesos [v]="c.costo" /></b>
+            @if (c.unidades) {
+              · {{ c.unidades }} unidades
+            }
+            .</span
+          >
+          @if (c.preparar.length) {
+            <br /><span style="font-weight: 400"
+              >Se prepara en el momento:
+              @for (x of c.preparar; track x.nombre; let ult = $last) {
+                <b>{{ x.cant }}</b> de {{ x.nombre }}{{ ult ? '' : ', ' }}
+              }
+            </span>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="resumen-prod mal">
+        <app-icono nombre="alert" />
+        <div>
+          No te alcanza la mercadería.<br />
+          <span style="font-weight: 400"
+            >Te falta:
+            @for (f of faltan(); track f.i.id; let ult = $last) {
+              <b>{{ f.i.nombre }}</b> ({{ cantTxt(-f.queda, f.i.unidad) }}){{ ult ? '' : ', ' }}
+            }
+            . Volvé y bajá las cantidades, o cargá la compra en Stock.</span
+          >
+        </div>
+      </div>
+    }
+    <div class="card tabla-wrap" style="margin-top: 1rem">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Mercadería</th>
+            <th class="d">Necesitás</th>
+            <th class="d">Tenés</th>
+            <th class="d">Te queda</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (f of c.filas; track f.i.id) {
+            <tr [class.mal]="!f.ok">
+              <td>
+                <b>{{ f.i.nombre }}</b>
+              </td>
+              <td class="d num">{{ cantTxt(f.need, f.i.unidad) }}</td>
+              <td class="d num">{{ cantTxt(f.tiene, f.i.unidad) }}</td>
+              <td class="d num">
+                @if (f.ok) {
+                  <span [class.poco-t]="f.queda <= f.i.min" [class.pos]="f.queda > f.i.min">{{ cantTxt(f.queda, f.i.unidad) }}</span>
+                  @if (f.queda <= f.i.min) {
+                    <br /><small class="muted">quedaría poco</small>
+                  }
+                } @else {
+                  <b class="neg">Falta {{ cantTxt(-f.queda, f.i.unidad) }}</b>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="fila fila-sb" style="margin-top: 1rem">
+      <button type="button" class="btn btn-suave" (click)="paso.set(1)"><app-icono nombre="izq" />Volver a cambiar</button>
+      <button type="button" class="btn btn-red" [disabled]="!c.alcanza" (click)="empezar()">
+        <app-icono nombre="prod" />Empezar la producción
+      </button>
+    </div>
+  }
+  @case (3) {
+    @if (hecho(); as h) {
+      <div class="card exito">
+        <svg class="mono" aria-hidden="true"><use href="#mono" /></svg>
+        <h2>¡Producción registrada!</h2>
+        <p>
+          {{ h.unidades }} unidades · costo <b class="num"><app-pesos [v]="h.costo" /></b> · empezó a las <b class="num">{{ hora(h.t) }}</b>
+        </p>
+        @if (h.preparado) {
+          <p class="muted">También se preparó {{ h.preparado }}.</p>
+        }
+        <p class="muted">
+          La mercadería ya se descontó y los productos ya están disponibles en la caja.<br />Lo que sobró queda guardado en Stock.
+        </p>
+        <div class="fila" style="justify-content: center">
+          <button type="button" class="btn btn-suave" (click)="imprevisto()"><app-icono nombre="alert" />Tuve un imprevisto</button>
+          <button type="button" class="btn btn-red" (click)="nueva()"><app-icono nombre="mas" />Nueva producción</button>
+        </div>
+      </div>
+    }
+  }
+}
+
+@if (hoy().length) {
+  <div class="card" style="margin-top: 1rem">
+    <h2 style="margin-bottom: 0.3rem">Lo que se hizo hoy</h2>
+    <ul class="eventos">
+      @for (e of tramoHoy.de(hoy()); track $index) {
+        <li app-evento-fila [evento]="e"></li>
+      }
+    </ul>
+    <app-ver-mas [total]="hoy().length" [tramo]="tramoHoy" />
+  </div>
+}
+
+<app-tutorial titulo="Cómo se hace una producción" [pasos]="tutorial" />

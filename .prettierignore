@@ -1,0 +1,10 @@
+dist
+.angular
+.test-build
+node_modules
+_a_borrar
+playwright-report
+test-results
+# Los estilos se guardan compactos (una regla por línea, como el diseño original)
+*.scss
+supabase/migrations

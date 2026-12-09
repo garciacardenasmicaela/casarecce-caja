@@ -1,0 +1,126 @@
+<div class="titulo-pag">
+  <h1>Stock</h1>
+  <div class="pestanas" role="tablist">
+    <button type="button" role="tab" [attr.aria-selected]="pestana() === 'insumos'" (click)="cambiarPestana('insumos')">
+      Mercadería (para cocinar)
+    </button>
+    <button type="button" role="tab" [attr.aria-selected]="pestana() === 'productos'" (click)="cambiarPestana('productos')">
+      Productos (para vender)
+    </button>
+  </div>
+</div>
+
+@if (pestana() === 'insumos') {
+  <app-lista-compras />
+}
+
+<div class="fila fila-sb" style="margin-bottom: 1rem">
+  <div class="buscador grow" style="max-width: 520px">
+    <app-icono nombre="search" />
+    <input
+      class="in"
+      type="search"
+      placeholder="Buscar…"
+      autocomplete="off"
+      [value]="busqueda()"
+      (input)="buscar($any($event.target).value)"
+    />
+  </div>
+  @if (pestana() === 'insumos') {
+    <button type="button" class="btn btn-red" (click)="nuevoInsumo()"><app-icono nombre="mas" />Agregar mercadería</button>
+  } @else {
+    <button type="button" class="btn btn-red" (click)="nuevoProducto()"><app-icono nombre="mas" />Agregar producto</button>
+  }
+</div>
+
+<div class="lista">
+  @if (pestana() === 'insumos') {
+    @for (x of tramoIns.de(insumos()); track x.i.id) {
+      <div class="item">
+        <div>
+          <div class="nom">{{ x.i.nombre }}</div>
+          <span class="muted num"><app-pesos [v]="x.costo" /> por {{ x.i.unidad === 'u' ? 'unidad' : x.i.unidad }}</span>
+          @if (x.prep) {
+            <br /><small class="muted">Preparación propia: se hace en Producción</small>
+          } @else if (!x.i.costo) {
+            <br /><small class="muted">Sin precio: cargá una compra</small>
+          }
+        </div>
+        <div>
+          <span class="gran num">{{ cantTxt(x.i.stock, x.i.unidad) }}</span> <span class="tag tag-{{ x.k }}">{{ x.t }}</span>
+          <div class="barra {{ x.k }}"><i [style.width.%]="x.pct"></i></div>
+        </div>
+        <div class="acciones">
+          <button type="button" class="btn btn-suave btn-sm" (click)="compra(x.i)"><app-icono nombre="mas" />Cargar compra</button>
+          <button type="button" class="icono-btn" [attr.aria-label]="'Editar ' + x.i.nombre" (click)="editarInsumo(x.i)">
+            <app-icono nombre="edit" />
+          </button>
+          <button type="button" class="icono-btn" [attr.aria-label]="'Quitar ' + x.i.nombre" (click)="quitarInsumo(x.i)">
+            <app-icono nombre="trash" />
+          </button>
+        </div>
+      </div>
+    } @empty {
+      <div class="card vacio">
+        <p>No encontré nada con “{{ busqueda() }}”.</p>
+      </div>
+    }
+    <app-ver-mas [total]="insumos().length" [tramo]="tramoIns" />
+  } @else {
+    @for (x of tramoProd.de(productos()); track x.p.id) {
+      <div class="item" [class.con-thumb]="hayFotos()">
+        @if (hayFotos()) {
+          @if (x.p.foto; as f) {
+            <img class="thumb" [src]="f" alt="" />
+          } @else {
+            <span class="thumb"></span>
+          }
+        }
+        <div>
+          <div class="nom">{{ x.p.nombre }}</div>
+          <span class="muted"
+            >{{ categorias[x.p.categoria] }} ·
+            @if (x.p.precio) {
+              vende a <b class="num"><app-pesos [v]="x.p.precio" /></b>
+            } @else {
+              <b>sin precio</b>
+            }
+            @if (!x.p.enWeb) {
+              · no aparece en la web
+            }
+            @if (x.cu !== null) {
+              · cuesta <span class="num"><app-pesos [v]="x.cu" /></span>
+            } @else {
+              · sin receta cargada
+            }
+          </span>
+        </div>
+        <div>
+          <span class="gran num">{{ x.p.stock }} {{ plural(x.p.unidad, x.p.stock) }}</span>
+          <span class="tag tag-{{ x.k }}">{{ x.t }}</span>
+        </div>
+        <div class="acciones">
+          <button type="button" class="btn btn-suave btn-sm" (click)="sumar(x.p)"><app-icono nombre="mas" />Agregar stock</button>
+          <button type="button" class="btn btn-suave btn-sm" [disabled]="x.p.stock <= 0" (click)="baja(x.p)">Dar de baja</button>
+          <button type="button" class="icono-btn" [attr.aria-label]="'Editar ' + x.p.nombre" (click)="editarProducto(x.p)">
+            <app-icono nombre="edit" />
+          </button>
+          <button type="button" class="icono-btn" [attr.aria-label]="'Quitar ' + x.p.nombre" (click)="quitarProducto(x.p)">
+            <app-icono nombre="trash" />
+          </button>
+        </div>
+      </div>
+    } @empty {
+      <div class="card vacio">
+        <p>No encontré nada con “{{ busqueda() }}”.</p>
+      </div>
+    }
+    <app-ver-mas [total]="productos().length" [tramo]="tramoProd" />
+  }
+</div>
+
+@if (pestana() === 'insumos') {
+  <app-tutorial titulo="Cómo usar el stock de mercadería" [pasos]="tutorialInsumos" />
+} @else {
+  <app-tutorial titulo="Cómo usar el stock de productos" [pasos]="tutorialProductos" />
+}

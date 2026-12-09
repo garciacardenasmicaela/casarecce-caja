@@ -1,0 +1,49 @@
+@if (ayer(); as a) {
+  <div class="cierre ok" style="margin-bottom: 1rem">
+    <div class="cierre-cab">
+      <app-icono nombre="check" />
+      <div>
+        <b>Ayer quedó cerrado</b
+        ><span>Vendiste <app-pesos [v]="a.ventas" /> en {{ a.nVentas }} ventas · efectivo <app-pesos [v]="a.porMedio.efectivo.m" /></span>
+      </div>
+      @if (sesion.esDueno()) {
+        <button type="button" class="btn btn-suave btn-sm" style="margin-left: auto" (click)="verAyer()">Ver cierre</button>
+      }
+    </div>
+  </div>
+}
+<div class="kpis">
+  <div class="kpi ganancia" app-kpi-card etiqueta="Vendido hoy" [valor]="total()" [detalle]="hoy().length + ' ventas'"></div>
+  @for (k of porMedio(); track k.etiqueta) {
+    <div class="kpi" app-kpi-card [etiqueta]="k.etiqueta" [valor]="k.valor" [detalle]="k.detalle"></div>
+  }
+  @if (web()) {
+    <div class="kpi" app-kpi-card etiqueta="Hechas por la web" [valor]="web() | pesos" detalle="venta por WhatsApp"></div>
+  }
+  @if (pendiente()) {
+    <div class="kpi" app-kpi-card etiqueta="Pendiente de cobro (total)" [valor]="pendiente() | pesos" detalle="señas sin saldar"></div>
+  }
+</div>
+
+<div class="card" style="margin-top: 1rem">
+  <h2 style="margin-bottom: 0.4rem">Una por una</h2>
+  @if (lista().length) {
+    <ul class="eventos">
+      @for (e of tramo.de(lista()); track e.id ?? e.t) {
+        <li app-evento-fila [evento]="e" [etiquetaVenta]="false">
+          @if (e.tipo === 'venta') {
+            <span class="fila" style="margin-top: 0.35rem; gap: 0.4rem">
+              <button type="button" class="btn btn-suave btn-sm" (click)="op.verTicket(e.id)"><app-icono nombre="print" />Ticket</button>
+              @if (op.anulable(e.id)) {
+                <button type="button" class="btn btn-suave btn-sm" (click)="op.anular(e.id)"><app-icono nombre="undo" />Anular</button>
+              }
+            </span>
+          }
+        </li>
+      }
+    </ul>
+    <app-ver-mas [total]="lista().length" [tramo]="tramo" />
+  } @else {
+    <app-estado-vacio>Todavía no hay ventas hoy.</app-estado-vacio>
+  }
+</div>

@@ -1,0 +1,13 @@
+/* Estilos propios de este componente (Angular los encapsula: no afectan a otras pantallas). */
+#aviso{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);opacity:0;pointer-events:none;background:var(--carbon-800);color:var(--crema);padding:.9rem 1.4rem;z-index:60;transition:.25s;display:flex;gap:.6rem;align-items:center;max-width:calc(100vw - 24px);border-radius:10px;font-weight:500;font-size:.95rem}
+#aviso.ver{opacity:1;transform:translateX(-50%)}
+.aviso-b{margin-left:.6rem;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:8px;padding:.3rem .8rem;font-weight:600;cursor:pointer}
+.aviso-b:hover{background:rgba(255,255,255,.15)}
+.aviso-b.principal{background:#fff;color:var(--carbon-800);border-color:#fff;font-size:1.05rem;padding:.55rem 1.2rem}
+.aviso-b.principal:hover{background:var(--crema)}
+/* Mensaje grande (después de cobrar): letra más grande y botón "Deshacer" bien visible */
+#aviso.grande{font-size:1.15rem;padding:1.1rem 1.4rem;bottom:28px;overflow:hidden;width:min(640px,calc(100vw - 24px));flex-wrap:wrap}
+#aviso.grande>span{flex:1 1 220px}
+.tiempo{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#4ADE80;transform-origin:left;animation:achicar linear forwards}
+@keyframes achicar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.tiempo{display:none}}
