@@ -6,6 +6,16 @@ Pensado para personas mayores: letra grande, pocos pasos y avisos claros.
 **Angular 20** (componentes standalone, signals, Reactive Forms) + **Supabase** (PostgreSQL con RLS y funciones en el servidor).
 Comparte la base con la web de la tienda: los productos, precios y stock son los mismos.
 
+> Proyecto real para un negocio familiar. Diseñado y desarrollado por [Micaela García Cárdenas](https://github.com/garciacardenasmicaela).
+
+| Inicio                                                                            | Cobrar                                                                         |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| ![Inicio: botones grandes, números del día y avisos](docs/capturas/inicio.jpg)    | ![Cobrar: productos, venta y medios de pago](docs/capturas/cobrar.jpg)         |
+| **Arqueo**                                                                        | **Día de producción**                                                          |
+| ![Arqueo: contar el efectivo y retirar plata del cajón](docs/capturas/arqueo.jpg) | ![Producción: para cuánto alcanza la mercadería](docs/capturas/produccion.jpg) |
+
+**Tecnologías:** Angular 20 · TypeScript · Supabase (PostgreSQL, RLS, pg_cron, pg_net) · IndexedDB · node:test · Playwright · ESLint · Prettier · GitHub Actions
+
 ## Qué hace
 
 - **Cobrar sin confirmaciones**: después de cobrar aparece un botón grande **Deshacer** por unos segundos (la venta vuelve a quedar armada para corregirla).
