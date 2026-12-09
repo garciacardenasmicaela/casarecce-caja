@@ -36,6 +36,7 @@ select pruebas.ok('efectivo sin recargo', con_recargo(8400, 'efectivo') = 8400);
 -- ---------- Quién puede entrar ----------
 set role anon;
 select pruebas.ok('anon no puede entrar', pruebas.falla($q$ select entrar_caja('dueno', '1234') $q$));
+select pruebas.ok('la web pública ve los productos', not pruebas.falla($q$ select count(*) from productos $q$));
 reset role;
 
 set role authenticated;
@@ -73,6 +74,9 @@ select guardar_receta(jsonb_build_object('nombre', 'Ravioles', 'rinde', 10, 'uni
   'ing', jsonb_build_array(jsonb_build_object('insumo_id', :'masa', 'cantidad', 1)))) as rrav \gset
 select producto_id as prav from recetas where id = :'rrav' \gset
 select pruebas.ok('producto sin precio no sale en la web', (select not en_web and precio = 0 from productos where id = :'prav'));
+set role anon;
+select pruebas.ok('la web no ve el producto oculto', (select count(*) from productos where id = :'prav') = 0);
+set role authenticated;
 select stock as harina_antes from insumos where id = :'iid' \gset
 select registrar_produccion(jsonb_build_array(jsonb_build_object('receta_id', :'rrav', 'unidades', 20))) as rprod \gset
 select pruebas.ok('sin masa, se prepara en el momento', (:'rprod'::jsonb -> 'preparado' -> 0 ->> 'cantidad')::numeric = 2);
