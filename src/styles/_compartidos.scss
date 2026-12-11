@@ -56,3 +56,20 @@
 .signo-pesos{font-size:.7em;margin-right:.15em}
 .aviso-borrar{flex:none;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--ink-soft);cursor:pointer}
 .aviso-borrar:hover{background:rgba(0,0,0,.06);color:var(--ink)}
+
+/* Listas que pueden crecer (recetas, stock, ventas, registro…): nunca más altas que la pantalla, se scrollean adentro */
+.scroll-lista {
+  max-height: min(65vh, 760px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 4px 2px 2px;
+  scrollbar-gutter: stable;
+}
+/* Campo de clave que no es una contraseña (así Chrome no lo autocompleta) */
+.oculto-txt {
+  -webkit-text-security: disc;
+}
+/* En los formularios de dos columnas, los campos arrancan alineados arriba */
+.form-grid {
+  align-items: start;
+}

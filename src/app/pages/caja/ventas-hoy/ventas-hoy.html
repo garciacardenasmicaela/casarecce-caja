@@ -28,7 +28,7 @@
 <div class="card" style="margin-top: 1rem">
   <h2 style="margin-bottom: 0.4rem">Una por una</h2>
   @if (lista().length) {
-    <ul class="eventos">
+    <ul class="eventos scroll-lista">
       @for (e of tramo.de(lista()); track e.id ?? e.t) {
         <li app-evento-fila [evento]="e" [etiquetaVenta]="false">
           @if (e.tipo === 'venta') {

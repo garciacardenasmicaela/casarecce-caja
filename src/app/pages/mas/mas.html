@@ -8,19 +8,21 @@
       <button type="button" class="chip" [attr.aria-pressed]="filtro() === c[0]" (click)="filtrar(c[0])">{{ c[1] }}</button>
     }
   </div>
-  @for (l of tramoLog.de(lista()); track $index) {
-    <div class="log-fila">
-      <span class="h num">{{ cuando(l) }}</span><span>{{ quien(l) }}</span>
-      <span
-        ><b>{{ l.accion }}</b>
-        @if (l.detalle) {
-          · <span class="muted">{{ l.detalle }}</span>
-        }
-      </span>
-    </div>
-  } @empty {
-    <app-estado-vacio>Todavía no hay acciones registradas.</app-estado-vacio>
-  }
+  <div class="scroll-lista">
+    @for (l of tramoLog.de(lista()); track $index) {
+      <div class="log-fila">
+        <span class="h num">{{ cuando(l) }}</span><span>{{ quien(l) }}</span>
+        <span
+          ><b>{{ l.accion }}</b>
+          @if (l.detalle) {
+            · <span class="muted">{{ l.detalle }}</span>
+          }
+        </span>
+      </div>
+    } @empty {
+      <app-estado-vacio>Todavía no hay acciones registradas.</app-estado-vacio>
+    }
+  </div>
   <app-ver-mas [total]="lista().length" [tramo]="tramoLog" />
 </div>
 
@@ -91,8 +93,12 @@
       <input
         class="in num"
         formControlName="numero"
+        type="tel"
+        name="wa-numero"
         inputmode="tel"
         autocomplete="off"
+        data-1p-ignore
+        data-lpignore="true"
         placeholder="Ej: 381 210 2630"
         aria-describedby="err-wa-num"
       />
@@ -100,8 +106,19 @@
     </label>
     <label class="campo"
       >Clave de CallMeBot (APIKEY)
-      <small>{{ wa()?.tiene_clave ? 'Ya hay una guardada. Dejalo vacío para no cambiarla' : 'La que te manda el bot' }}</small>
-      <input class="in num" formControlName="apikey" type="password" autocomplete="off" aria-describedby="err-wa-clave" />
+      <input
+        class="in num oculto-txt"
+        formControlName="apikey"
+        type="text"
+        name="wa-apikey"
+        autocomplete="off"
+        data-1p-ignore
+        data-lpignore="true"
+        aria-describedby="err-wa-clave-ayuda err-wa-clave"
+      />
+      <small id="err-wa-clave-ayuda" class="muted">{{
+        wa()?.tiene_clave ? 'Ya hay una guardada. Dejalo vacío para no cambiarla' : 'La que te manda el bot'
+      }}</small>
       <app-error-campo id="err-wa-clave" [control]="fWa.controls.apikey" />
     </label>
     <label class="check full"><input type="checkbox" formControlName="activo" /> Mandar el resumen todas las noches</label>

@@ -2,7 +2,7 @@
   <h1>Recetas</h1>
   <button type="button" class="btn btn-red" (click)="nueva()"><app-icono nombre="mas" />Nueva receta</button>
 </div>
-<div class="recetas">
+<div class="recetas scroll-lista">
   @for (x of tramo.de(tarjetas()); track x.r.id) {
     <article class="card receta">
       <div class="fila fila-sb" style="align-items: flex-start">
@@ -63,7 +63,7 @@
   <p class="muted" style="margin-bottom: 0.8rem">
     Masas y salsas que se usan en otras recetas. Al producir, si no hay suficiente, se preparan en el momento.
   </p>
-  <div class="recetas">
+  <div class="recetas scroll-lista">
     @for (x of tramoPrep.de(preparaciones()); track x.r.id) {
       <article class="card receta">
         <h3>{{ x.i.nombre }}</h3>

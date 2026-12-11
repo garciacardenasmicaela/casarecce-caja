@@ -13,39 +13,41 @@
 @switch (paso()) {
   @case (1) {
     <div class="card">
-      @for (x of tramo.de(recetas()); track x.r.id) {
-        <div class="prod-fila">
-          <div>
-            <b>{{ x.p.nombre }}</b><br /><span class="muted"
-              >Una tanda = {{ x.r.rinde }} {{ plural(x.p.unidad, x.r.rinde) }} · cuesta
-              <span class="num"><app-pesos [v]="x.cu" /></span> c/u</span
-            >
+      <div class="scroll-lista">
+        @for (x of tramo.de(recetas()); track x.r.id) {
+          <div class="prod-fila">
+            <div>
+              <b>{{ x.p.nombre }}</b><br /><span class="muted"
+                >Una tanda = {{ x.r.rinde }} {{ plural(x.p.unidad, x.r.rinde) }} · cuesta
+                <span class="num"><app-pesos [v]="x.cu" /></span> c/u</span
+              >
+            </div>
+            <div>
+              @if (x.max > 0) {
+                <span class="tag tag-ok">Podés hacer hasta {{ x.max }}</span>
+              } @else {
+                <span class="tag tag-no">Falta mercadería</span>
+              }
+            </div>
+            <div class="fila" style="flex-wrap: nowrap">
+              <input
+                class="in num"
+                style="text-align: center"
+                inputmode="numeric"
+                [attr.aria-label]="'Unidades de ' + x.p.nombre"
+                placeholder="0"
+                [value]="plan()[x.r.id] || ''"
+                (input)="escribir(x.r.id, $any($event.target).value)"
+              />
+              <button type="button" class="btn btn-suave btn-sm" [disabled]="!x.max" title="Poner el máximo" (click)="poner(x.r.id, x.max)">
+                Máx.
+              </button>
+            </div>
           </div>
-          <div>
-            @if (x.max > 0) {
-              <span class="tag tag-ok">Podés hacer hasta {{ x.max }}</span>
-            } @else {
-              <span class="tag tag-no">Falta mercadería</span>
-            }
-          </div>
-          <div class="fila" style="flex-wrap: nowrap">
-            <input
-              class="in num"
-              style="text-align: center"
-              inputmode="numeric"
-              [attr.aria-label]="'Unidades de ' + x.p.nombre"
-              placeholder="0"
-              [value]="plan()[x.r.id] || ''"
-              (input)="escribir(x.r.id, $any($event.target).value)"
-            />
-            <button type="button" class="btn btn-suave btn-sm" [disabled]="!x.max" title="Poner el máximo" (click)="poner(x.r.id, x.max)">
-              Máx.
-            </button>
-          </div>
-        </div>
-      } @empty {
-        <p class="muted">Todavía no hay recetas de productos. Cargalas en Recetas.</p>
-      }
+        } @empty {
+          <p class="muted">Todavía no hay recetas de productos. Cargalas en Recetas.</p>
+        }
+      </div>
       <app-ver-mas [total]="recetas().length" [tramo]="tramo" />
     </div>
     @if (preparaciones().length) {
@@ -204,7 +206,7 @@
 @if (hoy().length) {
   <div class="card" style="margin-top: 1rem">
     <h2 style="margin-bottom: 0.3rem">Lo que se hizo hoy</h2>
-    <ul class="eventos">
+    <ul class="eventos scroll-lista">
       @for (e of tramoHoy.de(hoy()); track $index) {
         <li app-evento-fila [evento]="e"></li>
       }

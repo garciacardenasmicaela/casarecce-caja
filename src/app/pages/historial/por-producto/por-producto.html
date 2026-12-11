@@ -2,7 +2,7 @@
   <h2 style="margin-bottom: 0.2rem">Producto por producto</h2>
   <p class="muted" style="margin-bottom: 0.8rem">Qué se fabricó, cuánto costó y cuánto se gana con cada caja vendida.</p>
   @if (filas().length) {
-    <div class="prod-h">
+    <div class="prod-h scroll-lista">
       @for (x of tramo.de(filas()); track x.p.id) {
         <div class="ph">
           <div class="ph-t">

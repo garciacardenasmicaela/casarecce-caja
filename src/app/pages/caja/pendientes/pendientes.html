@@ -2,7 +2,7 @@
   <h2 style="margin-bottom: 0.2rem">Clientes con saldo por cobrar</h2>
   <p class="muted" style="margin-bottom: 0.8rem">Ventas con seña: el cliente dejó una parte y falta el resto.</p>
   @if (lista().length) {
-    <div class="lista">
+    <div class="lista scroll-lista">
       @for (e of tramo.de(lista()); track e.id) {
         <div class="item" style="grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) auto">
           <div>

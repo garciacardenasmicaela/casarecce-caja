@@ -12,24 +12,26 @@
     </div>
   </div>
   @if (lista().length) {
-    @for (g of grupos(); track g.k) {
-      @if (conDia()) {
-        <div class="dia-cab">
-          <b>{{ g.titulo }}</b><span class="muted">{{ g.detalle }}</span>
-        </div>
-      }
-      <ul class="eventos">
-        @for (e of g.ev; track $index) {
-          <li app-evento-fila [evento]="e" [attr.data-t]="tipoFila(e)">
-            @if (e.tipo === 'venta' && op.anulable(e.id)) {
-              <button type="button" class="btn btn-suave btn-sm fila-x" (click)="op.anular(e.id)">
-                <app-icono nombre="undo" />Anular venta
-              </button>
-            }
-          </li>
+    <div class="scroll-lista">
+      @for (g of grupos(); track g.k) {
+        @if (conDia()) {
+          <div class="dia-cab">
+            <b>{{ g.titulo }}</b><span class="muted">{{ g.detalle }}</span>
+          </div>
         }
-      </ul>
-    }
+        <ul class="eventos">
+          @for (e of g.ev; track $index) {
+            <li app-evento-fila [evento]="e" [attr.data-t]="tipoFila(e)">
+              @if (e.tipo === 'venta' && op.anulable(e.id)) {
+                <button type="button" class="btn btn-suave btn-sm fila-x" (click)="op.anular(e.id)">
+                  <app-icono nombre="undo" />Anular venta
+                </button>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </div>
     @if (lista().length > h.mas()) {
       <div style="text-align: center; margin-top: 0.8rem">
         <button type="button" class="btn btn-suave btn-sm" (click)="h.mas.set(h.mas() + 10)">

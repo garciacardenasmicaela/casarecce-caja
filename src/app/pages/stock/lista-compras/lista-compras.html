@@ -9,14 +9,16 @@
       </div>
     </div>
     <p class="muted" style="margin-bottom: 0.4rem">Lo que se está por acabar, con la cantidad sugerida para tener 3 veces el mínimo.</p>
-    @for (x of tramo.de(lista()); track x.i.id) {
-      <div class="fila-c">
-        <b>{{ x.i.nombre }}</b><span class="muted">hay {{ cantTxt(x.i.stock, x.i.unidad) }}</span
-        ><span class="num"
-          ><b>{{ cantTxt(x.cant, x.i.unidad) }}</b> · <app-pesos [v]="x.costo"
-        /></span>
-      </div>
-    }
+    <div class="scroll-lista">
+      @for (x of tramo.de(lista()); track x.i.id) {
+        <div class="fila-c">
+          <b>{{ x.i.nombre }}</b><span class="muted">hay {{ cantTxt(x.i.stock, x.i.unidad) }}</span
+          ><span class="num"
+            ><b>{{ cantTxt(x.cant, x.i.unidad) }}</b> · <app-pesos [v]="x.costo"
+          /></span>
+        </div>
+      }
+    </div>
     <app-ver-mas [total]="lista().length" [tramo]="tramo" />
     <div class="fila fila-sb" style="margin-top: 0.6rem">
       <span class="muted">Total estimado</span><b class="num" style="font-size: 1.2rem"><app-pesos [v]="total()" /></b>
