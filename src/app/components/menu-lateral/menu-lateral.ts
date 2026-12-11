@@ -28,7 +28,8 @@ export class MenuLateral {
     { ruta: '/stock', texto: 'Stock', icono: 'stock' },
     { ruta: '/recetas', texto: 'Recetas', icono: 'receta' },
     { ruta: '/produccion', texto: 'Producir', icono: 'prod' },
-    { ruta: '/historial', texto: 'Historial', icono: 'hist' },
+    { ruta: '/historial', texto: 'Historial', icono: 'lista' },
+    { ruta: '/metricas', texto: 'Métricas', icono: 'hist' },
     { ruta: '/mas', texto: 'Más', icono: 'config' },
   ];
   /** El cajero solo ve Inicio y Caja. */

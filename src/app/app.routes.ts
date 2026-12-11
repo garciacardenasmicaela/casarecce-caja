@@ -28,6 +28,14 @@ export const routes: Routes = [
     path: 'historial',
     title: 'Historial · Casarecce',
     canActivate: [permisoGuard],
+    data: { modo: 'historial' },
+    loadComponent: () => import('./pages/historial/historial').then((m) => m.Historial),
+  },
+  {
+    path: 'metricas',
+    title: 'Métricas · Casarecce',
+    canActivate: [permisoGuard],
+    data: { modo: 'metricas' },
     loadComponent: () => import('./pages/historial/historial').then((m) => m.Historial),
   },
   {

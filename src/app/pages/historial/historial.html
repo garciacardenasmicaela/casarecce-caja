@@ -1,4 +1,6 @@
-<div class="titulo-pag"><h1>Historial</h1></div>
+<div class="titulo-pag">
+  <h1>{{ modo() === 'historial' ? 'Historial' : 'Métricas' }}</h1>
+</div>
 
 <div class="hbarra">
   <div class="pestanas" role="tablist" aria-label="Ver por">
@@ -41,21 +43,20 @@
   </div>
 </div>
 
-<div class="hsub" role="tablist">
-  @for (v of vistas; track v[0]) {
-    <button type="button" role="tab" [attr.aria-selected]="h.vista() === v[0]" (click)="cambiarVista(v[0])">
-      {{ v[1] }}
-      @if (v[0] === 'movs') {
-        <span class="n">{{ h.eventos().length }}</span>
-      }
-    </button>
-  }
-</div>
+@if (vistas().length > 1) {
+  <div class="hsub" role="tablist">
+    @for (v of vistas(); track v[0]) {
+      <button type="button" role="tab" [attr.aria-selected]="vistaActual() === v[0]" (click)="cambiarVista(v[0])">
+        {{ v[1] }}
+      </button>
+    }
+  </div>
+}
 
 @if (h.futuro()) {
   <div class="card vacio"><p>Este período todavía no pasó.</p></div>
 } @else {
-  @switch (h.vista()) {
+  @switch (vistaActual()) {
     @case ('resumen') {
       <app-resumen-periodo />
     }
@@ -68,4 +69,4 @@
   }
 }
 
-<app-tutorial titulo="Cómo usar el historial" [pasos]="tutorial" />
+<app-tutorial [titulo]="modo() === 'historial' ? 'Cómo usar el historial' : 'Cómo usar las métricas'" [pasos]="tutorial()" />

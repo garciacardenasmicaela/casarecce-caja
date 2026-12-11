@@ -65,6 +65,6 @@ export class VentasHoy {
 
   protected verAyer(): void {
     this.historial.ir('dia', sumaDias(inicioDia(new Date()), -1));
-    this.router.navigateByUrl('/historial');
+    this.router.navigateByUrl('/metricas');
   }
 }

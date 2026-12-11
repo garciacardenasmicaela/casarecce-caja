@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { Icono } from '../../components/icono/icono';
 import { Tutorial } from '../../components/tutorial/tutorial';
 import { PasoTutorial } from '../../core/models';
@@ -28,11 +28,21 @@ export class Historial {
     ['mes', 'Mes'],
     ['año', 'Año'],
   ];
-  protected readonly vistas: [VistaHistorial, string][] = [
-    ['resumen', 'Resumen'],
-    ['movs', 'Movimientos'],
-    ['prods', 'Por producto'],
-  ];
+  /** La misma pantalla sirve para dos ítems del menú: Historial (los movimientos) y Métricas (resumen y por producto). */
+  readonly modo = input<'historial' | 'metricas'>('historial');
+  protected readonly vistas = computed<[VistaHistorial, string][]>(() =>
+    this.modo() === 'historial'
+      ? [['movs', 'Movimientos']]
+      : [
+          ['resumen', 'Resumen'],
+          ['prods', 'Por producto'],
+        ],
+  );
+  /** Lo que se ve: en Historial siempre los movimientos; en Métricas, el resumen o por producto. */
+  protected readonly vistaActual = computed<VistaHistorial>(() => {
+    if (this.modo() === 'historial') return 'movs';
+    return this.h.vista() === 'movs' ? 'resumen' : this.h.vista();
+  });
   protected readonly meses = MESES.map(conMayuscula);
   protected readonly hoyIso = this.datos.hoy;
   protected readonly refIso = computed(() => isoDia(this.h.ref()));
@@ -65,7 +75,10 @@ export class Historial {
     this.h.ref.set(new Date(Number(y), this.h.ref().getMonth(), 1));
   }
 
-  protected readonly tutorial: PasoTutorial[] = [
+  protected readonly tutorial = computed(() =>
+    this.pasos.filter(([t]) => (this.modo() === 'historial' ? !['Resumen', 'Por producto'].includes(t) : t !== 'Movimientos')),
+  );
+  private readonly pasos: PasoTutorial[] = [
     [
       'Arriba: elegí el período',
       'Día, Semana, Mes o Año. Con “Anterior” y “Siguiente” pasás al período de al lado, o elegí una fecha. “Hoy” vuelve al día de hoy.',

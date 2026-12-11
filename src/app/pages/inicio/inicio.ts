@@ -188,7 +188,7 @@ export class Inicio {
   protected verHoy(): void {
     if (this.sesion.esDueno()) {
       this.historial.ir('dia', inicioDia(new Date()));
-      this.router.navigateByUrl('/historial');
+      this.router.navigateByUrl('/metricas');
     } else this.router.navigate(['/caja'], { queryParams: { vista: 'hoy' } });
   }
 

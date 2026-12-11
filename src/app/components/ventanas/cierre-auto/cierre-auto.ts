@@ -28,11 +28,11 @@ export class CierreAuto {
   protected verDia(): void {
     this.ui.cerrar();
     this.historial.ir('dia', deIso(this.k()));
-    this.router.navigateByUrl('/historial');
+    this.router.navigateByUrl('/metricas');
   }
   protected verAnio(): void {
     this.ui.cerrar();
     this.historial.ir('año', new Date(this.anio()!, 0, 1));
-    this.router.navigateByUrl('/historial');
+    this.router.navigateByUrl('/metricas');
   }
 }

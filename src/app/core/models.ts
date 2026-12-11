@@ -278,7 +278,7 @@ export const ROLES: Record<Rol, string> = { dueno: 'Dueño', cajero: 'Cajero/a' 
 
 /** Pantallas que puede ver cada rol. */
 export const PERMISOS: Record<Rol, string[]> = {
-  dueno: ['inicio', 'caja', 'stock', 'recetas', 'produccion', 'historial', 'mas', 'primeros-pasos'],
+  dueno: ['inicio', 'caja', 'stock', 'recetas', 'produccion', 'historial', 'metricas', 'mas', 'primeros-pasos'],
   cajero: ['inicio', 'caja'],
 };
 
