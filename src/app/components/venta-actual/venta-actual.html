@@ -72,9 +72,10 @@
             <p class="muted">
               Resta <b class="num"><app-pesos [v]="p2.monto" /></b> con {{ nombreMedio(p2.medio) }}
               @if (recargoMedio(p2.medio)) {
-                (incluye {{ recargoMedio(p2.medio) }}% de recargo)
+                (incluye {{ recargoMedio(p2.medio) }}% de recargo).
+              } @else {
+                <span>.</span>
               }
-              .
             </p>
           } @else {
             <p class="muted">Escribí cuánto paga con el primer medio.</p>

@@ -30,6 +30,6 @@ export class Pendientes {
   }
   protected cuando(e: EventoVenta): string {
     const dias = Math.floor((Date.now() - e.t) / 86400e3);
-    return `${fechaLarga(new Date(e.t))} · hace ${dias === 0 ? 'unas horas' : dias + (dias === 1 ? ' día' : ' días')}`;
+    return `${fechaLarga(new Date(e.t))} · ${dias === 0 ? 'hoy' : 'hace ' + dias + (dias === 1 ? ' día' : ' días')}`;
   }
 }

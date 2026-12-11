@@ -49,8 +49,13 @@ export class PrimerosPasosService {
     const insumos = d.insumos();
     const productos = d.productos();
     const recetas = d.recetas();
-    const deEjemplo = insumos.filter((i) => NOMBRES_EJEMPLO.includes(i.nombre));
-    const yaBorro = d.log().some((l) => l.accion === 'Borró los datos de ejemplo');
+    // Sin la "Harina 0000" de ejemplo, o con el recetario real cargado, no hay datos de ejemplo
+    // (Ricota, Manteca… también son nombres de mercadería real).
+    const conEjemplo = insumos.some((i) => i.nombre === 'Harina 0000');
+    const deEjemplo = conEjemplo ? insumos.filter((i) => NOMBRES_EJEMPLO.includes(i.nombre)) : [];
+    const yaBorro = d
+      .log()
+      .some((l) => ['Borró los datos de ejemplo', 'Cargó el recetario real', 'Importó datos del sistema anterior'].includes(l.accion));
     const sinFoto = productos.filter((p) => !p.foto);
     const sinVence = productos.filter((p) => !p.diasVence);
     const conReceta = productos.filter((p) => recetas.some((r) => r.prod === p.id)).length;

@@ -93,6 +93,12 @@ select pruebas.ok('baja', (dar_baja(:'pid', 1, 'Se rompió') ->> 'ok')::boolean)
 select pruebas.ok('dueño lee auditoría', (select count(*) from auditoria) > 0);
 select pruebas.ok('totales', totales(dia_ar(now()), dia_ar(now()) + 1) is not null);
 select pruebas.ok('borrar ejemplo sin ejemplo', borrar_datos_ejemplo() is not null);
+-- Mercadería real con nombre de ejemplo (cargada mucho después) no se borra
+insert into insumos (nombre, unidad, created_at) values ('Harina 0000', 'kg', now() - interval '2 days'), ('Manteca', 'kg', now());
+select borrar_datos_ejemplo() ->> 'insumos' as be \gset
+select pruebas.ok('borrar ejemplo respeta la mercadería real',
+  :'be'::int = 1
+  and exists (select 1 from insumos where nombre = 'Manteca') and not exists (select 1 from insumos where nombre = 'Harina 0000'));
 
 -- WhatsApp
 select pruebas.ok('número mal', guardar_whatsapp('12', '', true) ->> 'motivo' = 'numero_invalido');

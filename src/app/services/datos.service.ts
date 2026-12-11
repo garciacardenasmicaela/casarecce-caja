@@ -106,6 +106,15 @@ interface Cierres {
 }
 const CONFIG_VACIA: Configuracion = { fondos: {}, arqueos: {}, margen: 40, cargaLista: true };
 
+/** Los montos del registro vienen de distintos lugares ("$ 5,000", "$ 20900.00"): todos como "$ 20.900". */
+export const plataPareja = (t: string): string =>
+  t.replace(/\$ ?(-?[\d.,]+)/g, (todo, n: string) => {
+    // "5,000" (coma de miles) o "20900.00" (punto decimal) → número
+    const limpio = /^-?\d{1,3}(,\d{3})+$/.test(n) ? n.replace(/,/g, '') : /^-?\d{1,3}(\.\d{3})+$/.test(n) ? n.replace(/\./g, '') : n;
+    const v = Number(limpio);
+    return Number.isFinite(v) ? '$ ' + new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 }).format(Math.round(v)) : todo;
+  });
+
 /**
  * Los datos de la caja, como un "store" de signals: cada tema (productos, mercadería, recetas,
  * movimientos, cierres, configuración, registro) es un signal de solo lectura y nunca se modifica
@@ -116,6 +125,7 @@ const CONFIG_VACIA: Configuracion = { fondos: {}, arqueos: {}, margen: 40, carga
  * y después se vuelve a leer (`cargar`). En memoria se tienen solo los últimos días más las señas
  * sin cobrar; el Historial pide al servidor el período que se está mirando.
  */
+
 @Injectable({ providedIn: 'root' })
 export class DatosService {
   private readonly sb = inject(SupabaseService).client;
@@ -355,7 +365,7 @@ export class DatosService {
         t: ms(l['creada']),
         user: (l['rol'] ?? 'sistema') as Accion['user'],
         accion: String(l['accion']),
-        detalle: String(l['detalle'] ?? ''),
+        detalle: plataPareja(String(l['detalle'] ?? '')),
         cat: l['cat'] as CategoriaLog,
       }));
       const eventos: Evento[] = [

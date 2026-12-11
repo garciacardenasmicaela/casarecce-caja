@@ -192,7 +192,15 @@ export class Inicio {
     } else this.router.navigate(['/caja'], { queryParams: { vista: 'hoy' } });
   }
 
-  protected readonly tutorial: PasoTutorial[] = [
+  protected get tutorial(): PasoTutorial[] {
+    return this.sesion.esDueno() ? this.tutorialDueno : this.tutorialCajero;
+  }
+  private readonly tutorialCajero: PasoTutorial[] = [
+    ['Los botones grandes', 'Cobrar abre la caja y “Ver cómo vengo hoy” muestra las ventas del día.'],
+    ['Los números de hoy', 'Cuánto vendiste, cuánto efectivo cobraste y cuánto efectivo debería haber en el cajón.'],
+    ['Cambiar de usuario', 'Abajo a la izquierda tocás tu nombre para salir o pasar al dueño.'],
+  ];
+  private readonly tutorialDueno: PasoTutorial[] = [
     ['Los botones grandes', 'Cobrar abre la caja, Producir arma una producción y “Ver cómo vengo hoy” muestra las ventas del día.'],
     ['Los números de hoy', 'Cuánto vendiste, cuánto efectivo cobraste y cuánto efectivo debería haber en el cajón.'],
     [

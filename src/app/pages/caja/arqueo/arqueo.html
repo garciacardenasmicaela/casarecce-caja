@@ -47,7 +47,7 @@
   <div class="dato">
     <span>Efectivo cobrado hoy</span><b class="num"><app-pesos [v]="efectivoHoy()" /></b>
   </div>
-  @for (r of retiros(); track r.id) {
+  @for (r of tramoRet.de(retiros()); track r.id) {
     <div class="dato retiro">
       <span
         >Retiro {{ hora(r.t) }}{{ r.motivo ? ' · ' + r.motivo : '' }}
@@ -55,6 +55,7 @@
       ><b class="num neg">− <app-pesos [v]="r.monto" /></b>
     </div>
   }
+  <app-ver-mas [total]="retiros().length" [tramo]="tramoRet" />
   <div class="dato">
     <span>Debería haber</span><b class="num"><app-pesos [v]="esperado()" /></b>
   </div>

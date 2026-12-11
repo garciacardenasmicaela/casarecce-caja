@@ -3,7 +3,7 @@
   <p class="muted" style="margin-bottom: 0.8rem">Qué se fabricó, cuánto costó y cuánto se gana con cada caja vendida.</p>
   @if (filas().length) {
     <div class="prod-h">
-      @for (x of filas(); track x.p.id) {
+      @for (x of tramo.de(filas()); track x.p.id) {
         <div class="ph">
           <div class="ph-t">
             <b>{{ x.p.nombre }}</b>
@@ -26,6 +26,7 @@
         </div>
       }
     </div>
+    <app-ver-mas [total]="filas().length" [tramo]="tramo" />
   } @else {
     <app-estado-vacio>Sin movimientos en este período.</app-estado-vacio>
   }

@@ -1,3 +1,4 @@
+import { Tramo, VerMas } from '../../../shared/ver-mas/ver-mas';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Icono } from '../../../components/icono/icono';
 import { DENOMINACIONES, Retiro } from '../../../core/models';
@@ -13,11 +14,12 @@ import { Pesos } from '../../../shared/pesos/pesos';
 /** Pestaña "Arqueo": contar el efectivo del cajón y compararlo con lo que debería haber. */
 @Component({
   selector: 'app-arqueo',
-  imports: [Pesos, Icono, ChipFondo],
+  imports: [Pesos, Icono, ChipFondo, VerMas],
   templateUrl: './arqueo.html',
   styleUrl: './arqueo.scss',
 })
 export class Arqueo {
+  protected readonly tramoRet = new Tramo(5);
   private readonly datos = inject(DatosService);
   private readonly ui = inject(UiService);
   private readonly sesion = inject(SesionService);

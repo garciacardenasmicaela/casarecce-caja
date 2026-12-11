@@ -8,7 +8,7 @@
       <button type="button" class="chip" [attr.aria-pressed]="filtro() === c[0]" (click)="filtrar(c[0])">{{ c[1] }}</button>
     }
   </div>
-  @for (l of lista().slice(0, cuantos()); track $index) {
+  @for (l of tramoLog.de(lista()); track $index) {
     <div class="log-fila">
       <span class="h num">{{ cuando(l) }}</span><span>{{ quien(l) }}</span>
       <span
@@ -21,11 +21,7 @@
   } @empty {
     <app-estado-vacio>Todavía no hay acciones registradas.</app-estado-vacio>
   }
-  @if (lista().length > cuantos()) {
-    <div style="text-align: center; margin-top: 0.8rem">
-      <button type="button" class="btn btn-suave btn-sm" (click)="cuantos.set(cuantos() + 60)">Ver más</button>
-    </div>
-  }
+  <app-ver-mas [total]="lista().length" [tramo]="tramoLog" />
 </div>
 
 <div class="card" style="margin-top: 1rem">

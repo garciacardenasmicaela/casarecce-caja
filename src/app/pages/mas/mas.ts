@@ -14,6 +14,7 @@ import { DatosService } from '../../services/datos.service';
 import { SesionService } from '../../services/sesion.service';
 import { UiService } from '../../services/ui.service';
 import { PrimerosPasosService } from '../../services/primeros-pasos.service';
+import { Tramo, VerMas } from '../../shared/ver-mas/ver-mas';
 
 interface EstadoWhatsapp {
   numero: string | null;
@@ -26,7 +27,7 @@ interface EstadoWhatsapp {
 /** Más: registro de acciones, claves, ganancia mínima y copia de seguridad. */
 @Component({
   selector: 'app-mas',
-  imports: [ReactiveFormsModule, RouterLink, DatePipe, ErrorCampo, Icono, Tutorial, EstadoVacio],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe, ErrorCampo, Icono, Tutorial, EstadoVacio, VerMas],
   templateUrl: './mas.html',
   styleUrl: './mas.scss',
 })
@@ -44,7 +45,8 @@ export class Mas implements OnInit {
     ['acceso', 'Accesos'],
   ];
   protected readonly filtro = signal<CategoriaLog | 'todo'>('todo');
-  protected readonly cuantos = signal(60);
+  /** El registro crece todos los días: se ve de a 15. */
+  protected readonly tramoLog = new Tramo(15);
   protected readonly lista = computed(() => {
     const f = this.filtro();
     return [...this.datos.log()].reverse().filter((l) => f === 'todo' || l.cat === f);
@@ -144,7 +146,7 @@ export class Mas implements OnInit {
   }
   protected filtrar(f: CategoriaLog | 'todo'): void {
     this.filtro.set(f);
-    this.cuantos.set(60);
+    this.tramoLog.reiniciar();
   }
 
   protected guardarClave(): void {

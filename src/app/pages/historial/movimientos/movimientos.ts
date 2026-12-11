@@ -122,7 +122,9 @@ export class Movimientos {
       case 'cobro':
         return `Cobro de saldo de ${e.cliente}`;
       case 'prod':
-        return `${e.unidades} x ${p(e.prod, e.nombre)}`;
+        return e.ins
+          ? `${cantTxt(e.unidades, this.datos.ins(e.ins)?.unidad ?? 'kg')} de ${p(e.prod, e.nombre)}`
+          : `${e.unidades} x ${p(e.prod, e.nombre)}`;
       case 'merma':
         return `${e.cant} x ${p(e.prod, e.nombre)} (${e.motivo})`;
       case 'compra':

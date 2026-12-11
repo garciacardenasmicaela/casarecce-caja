@@ -45,7 +45,7 @@ export const ventaNueva = (): VentaEnCurso => ({
   descAbierto: false,
   paga: null,
   mixto: false,
-  medio2: 'tarjeta',
+  medio2: 'transferencia',
   monto1: null,
   sena: false,
   cliente: '',

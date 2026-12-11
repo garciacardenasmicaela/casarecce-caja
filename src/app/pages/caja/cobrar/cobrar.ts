@@ -13,11 +13,12 @@ import { PreferenciasService } from '../../../services/preferencias.service';
 import { UiService } from '../../../services/ui.service';
 import { ChipFondo } from '../chip-fondo/chip-fondo';
 import { Pesos } from '../../../shared/pesos/pesos';
+import { Tramo, VerMas } from '../../../shared/ver-mas/ver-mas';
 
 /** Pestaña "Cobrar": productos a la izquierda (paso 1) y la venta a la derecha (pasos 2 y 3). */
 @Component({
   selector: 'app-cobrar',
-  imports: [TarjetaProducto, VentaActual, TituloPaso, EstadoVacio, Icono, ChipFondo, Pesos],
+  imports: [TarjetaProducto, VentaActual, TituloPaso, EstadoVacio, Icono, ChipFondo, Pesos, VerMas],
   templateUrl: './cobrar.html',
   styleUrl: './cobrar.scss',
 })
@@ -52,6 +53,13 @@ export class Cobrar {
 
   protected readonly busqueda = signal('');
   protected readonly categoria = signal<Categoria | 'all'>('all');
+  /** Con muchos productos la grilla se ve de a 24; al buscar o cambiar de categoría vuelve a la primera tanda. */
+  protected readonly tramoProd = new Tramo(24);
+  private readonly _reiniciarTramo = effect(() => {
+    this.busqueda();
+    this.categoria();
+    this.tramoProd.reiniciar();
+  });
 
   protected readonly sinFondo = computed(() => {
     return this.datos.config().fondos[this.datos.hoy()] == null;

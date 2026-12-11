@@ -32,7 +32,13 @@
       </span>
       <ng-content />
     </span>
-    <b class="pos num">+ <app-pesos [v]="e.total" /></b>
+    @if (e.cliente && dejo(e) < e.total) {
+      <b class="pos num"
+        >+ <app-pesos [v]="dejo(e)" /><small class="muted"> de <app-pesos [v]="e.total" /></small
+      ></b>
+    } @else {
+      <b class="pos num">+ <app-pesos [v]="e.total" /></b>
+    }
   }
   @case ('cobro') {
     <span
@@ -41,7 +47,7 @@
     <b class="pos num">+ <app-pesos [v]="cobrado(e)" /></b>
   }
   @case ('prod') {
-    <span><span class="et-tipo t-prod">Producción</span> {{ e.unidades }} × {{ nombre(e) }}</span>
+    <span><span class="et-tipo t-prod">Producción</span> {{ cantProd(e) }} {{ nombre(e) }}</span>
     <b class="neg num">− <app-pesos [v]="e.costo" /></b>
   }
   @case ('compra') {

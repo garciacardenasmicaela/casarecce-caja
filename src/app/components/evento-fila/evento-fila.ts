@@ -1,5 +1,5 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { medioTxt } from '../../core/calculos';
+import { medioTxt, pagosDe } from '../../core/calculos';
 import { Evento, EventoCobro, EventoCompra, EventoImprevisto, EventoMerma, EventoProd, EventoVenta } from '../../core/models';
 import { cantTxt } from '../../core/utils/formatos';
 import { diaMes, horaMinutos } from '../../core/utils/fechas';
@@ -45,6 +45,15 @@ export class EventoFila {
   protected insumo(e: EventoCompra | EventoImprevisto): string {
     const i = this.datos.ins(e.ins);
     return `${e.nombre || i?.nombre || '—'} (${cantTxt(e.cant, e.unidad || i?.unidad || 'u')})`;
+  }
+  /** "20 ×" para productos; "2 kg de" para una preparación propia (masa, salsa…). */
+  protected cantProd(e: EventoProd): string {
+    if (!e.ins) return `${e.unidades} ×`;
+    return `${cantTxt(e.unidades, this.datos.ins(e.ins)?.unidad ?? 'kg')} de`;
+  }
+  /** Lo que dejó el cliente al momento de una venta con seña. */
+  protected dejo(e: EventoVenta): number {
+    return pagosDe(e).reduce((a, p) => a + p.monto, 0);
   }
   protected cobrado(e: EventoCobro): number {
     return e.pagos.reduce((a, p) => a + p.monto, 0);

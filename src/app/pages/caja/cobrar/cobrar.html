@@ -27,7 +27,7 @@
 
     @if (lista().length) {
       <div class="prods">
-        @for (p of lista(); track p.id) {
+        @for (p of tramoProd.de(lista()); track p.id) {
           <button
             class="prod"
             app-tarjeta-producto
@@ -39,6 +39,7 @@
           ></button>
         }
       </div>
+      <app-ver-mas [total]="lista().length" [tramo]="tramoProd" />
     } @else {
       <app-estado-vacio icono="search">No encontré ningún producto con “{{ busqueda() }}”.<br />Probá con otra palabra.</app-estado-vacio>
     }

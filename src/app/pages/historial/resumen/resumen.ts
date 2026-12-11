@@ -27,10 +27,7 @@ export class ResumenPeriodo {
   );
   protected readonly ganancia = computed(() => pesos(this.R().ganancia));
   protected readonly unidadesProd = computed(() =>
-    this.h
-      .eventos()
-      .filter((e) => e.tipo === 'prod')
-      .reduce((a, e) => a + e.unidades!, 0),
+    this.h.eventos().reduce((a, e) => a + (e.tipo === 'prod' && !e.ins ? e.unidades : 0), 0),
   );
 
   protected readonly barras = computed(() => {
