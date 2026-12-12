@@ -1,94 +1,160 @@
 <div class="titulo-pag">
   <h1>Recetas</h1>
-  <button type="button" class="btn btn-red" (click)="nueva()"><app-icono nombre="mas" />Nueva receta</button>
 </div>
-<div class="recetas scroll-lista">
-  @for (x of tramo.de(tarjetas()); track x.r.id) {
-    <article class="card receta">
-      <div class="fila fila-sb" style="align-items: flex-start">
-        <h3>{{ x.p.nombre }}</h3>
-        @if (x.sinPrecio) {
-          <span class="tag tag-no">Sin precio</span>
-        } @else if (x.bajo) {
-          <span class="tag tag-poco">Margen bajo</span>
-        }
-      </div>
-      <div>
-        <div class="dato">
-          <span>Una tanda rinde</span><b class="num">{{ x.r.rinde }} {{ plural(x.p.unidad, x.r.rinde) }}</b>
-        </div>
-        <div class="dato">
-          <span>Cuesta fabricar 1</span><b class="num"><app-pesos [v]="x.cu" /></b>
-        </div>
-        @if (!x.sinPrecio) {
-          <div class="dato">
-            <span>Se vende a</span><b class="num"><app-pesos [v]="x.p.precio" /></b>
-          </div>
-          <div class="dato">
-            <span>Ganás por unidad</span
-            ><b class="num" [class.pos]="x.gan >= 0" [class.neg]="x.gan < 0"><app-pesos [v]="x.gan" /> ({{ x.mg }}%)</b>
-          </div>
-        }
-      </div>
-      @if (x.sinPrecio) {
-        <div class="caja-box">
-          <span
-            >Todavía no tiene precio: no se vende ni aparece en la web.
-            @if (x.cu > 0) {
-              Para ganar el {{ datos.config().margen }}% tendría que costar <b class="num"><app-pesos [v]="x.sugerido" /></b>.
-            } @else {
-              Cargá las compras de la mercadería para saber cuánto cuesta hacerlo.
-            }
-          </span>
-          <button type="button" class="btn btn-suave btn-sm" (click)="ponerPrecio(x.p)">Ponerle precio</button>
-        </div>
-      } @else if (x.bajo) {
-        <div class="caja-box">
-          <span
-            >Para ganar el {{ datos.config().margen }}% tendrías que vender a <b class="num"><app-pesos [v]="x.sugerido" /></b>.</span
-          >
-          <button type="button" class="btn btn-suave btn-sm" (click)="usarSugerido(x.r)">Usar ese precio</button>
-        </div>
-      }
-      <div class="fila">
-        <button type="button" class="btn btn-suave btn-sm" (click)="ver(x.r)"><app-icono nombre="receta" />Ver receta</button>
-        <button type="button" class="btn btn-suave btn-sm" (click)="editar(x.r)"><app-icono nombre="edit" />Editar</button>
-      </div>
-    </article>
+
+<!-- 1 · Producción propia: masas, rellenos, merengue… -->
+<section class="seccion seccion-prep" aria-labelledby="t-prep">
+  <header class="seccion-cab">
+    <span class="seccion-n" aria-hidden="true">1</span>
+    <div>
+      <h2 id="t-prep">
+        Producción propia <span class="cuenta">{{ totalPrep() }}</span>
+      </h2>
+      <p class="muted">Masas, rellenos, merengue… Se hacen con mercadería y se usan para armar los productos.</p>
+    </div>
+    <button type="button" class="btn btn-red" (click)="nueva('preparacion')"><app-icono nombre="mas" />Nueva preparación</button>
+  </header>
+  @if (totalPrep() > 6) {
+    <div class="buscador seccion-busca">
+      <app-icono nombre="search" />
+      <input
+        class="in"
+        type="search"
+        placeholder="Buscar masa o relleno…"
+        aria-label="Buscar en producción propia"
+        [value]="buscaPrep()"
+        (input)="buscaPrep.set($any($event.target).value)"
+      />
+    </div>
   }
-</div>
-<app-ver-mas [total]="tarjetas().length" [tramo]="tramo" />
-@if (preparaciones().length) {
-  <h2 style="margin: 1.6rem 0 0.3rem">Preparaciones propias</h2>
-  <p class="muted" style="margin-bottom: 0.8rem">
-    Masas y salsas que se usan en otras recetas. Al producir, si no hay suficiente, se preparan en el momento.
-  </p>
-  <div class="recetas scroll-lista">
-    @for (x of tramoPrep.de(preparaciones()); track x.r.id) {
-      <article class="card receta">
-        <h3>{{ x.i.nombre }}</h3>
-        <div>
-          <div class="dato">
-            <span>Una tanda rinde</span><b class="num">{{ x.r.rinde }} {{ x.unidad }}</b>
+  @if (preparaciones().length) {
+    <div class="recetas scroll-lista">
+      @for (x of tramoPrep.de(preparaciones()); track x.r.id) {
+        <article class="card receta">
+          <div class="fila fila-sb" style="align-items: flex-start">
+            <h3>{{ x.i.nombre }}</h3>
+            <span class="tag tag-prep">{{ x.unidad }}</span>
           </div>
-          <div class="dato">
-            <span>Cuesta 1 {{ x.unidad }}</span
-            ><b class="num"><app-pesos [v]="x.cu" /></b>
+          <div>
+            <div class="dato">
+              <span>Una tanda rinde</span><b class="num">{{ x.r.rinde }} {{ x.unidad }}</b>
+            </div>
+            <div class="dato">
+              <span>Cuesta 1 {{ x.unidad }}</span
+              ><b class="num"><app-pesos [v]="x.cu" /></b>
+            </div>
+            <div class="dato">
+              <span>Hay hecho</span><b class="num">{{ x.i.stock }} {{ x.unidad }}</b>
+            </div>
+            <div class="dato">
+              <span>Se usa en</span><b class="num">{{ x.usan }} {{ x.usan === 1 ? 'producto' : 'productos' }}</b>
+            </div>
           </div>
-          <div class="dato">
-            <span>Hay en stock</span><b class="num">{{ x.i.stock }} {{ x.unidad }}</b>
+          <div class="fila">
+            <button type="button" class="btn btn-suave btn-sm" (click)="ver(x.r)"><app-icono nombre="receta" />Ver receta</button>
+            <button type="button" class="btn btn-suave btn-sm" (click)="editar(x.r)"><app-icono nombre="edit" />Editar</button>
           </div>
-          <div class="dato">
-            <span>Se usa en</span><b class="num">{{ x.usan }} {{ x.usan === 1 ? 'receta' : 'recetas' }}</b>
+        </article>
+      }
+    </div>
+    <app-ver-mas [total]="preparaciones().length" [tramo]="tramoPrep" />
+  } @else if (totalPrep()) {
+    <p class="vacio-sec">No encontré “{{ buscaPrep() }}”.</p>
+  } @else {
+    <p class="vacio-sec">Todavía no hay. Empezá cargando la masa y los rellenos.</p>
+  }
+</section>
+
+<!-- 2 · Productos: lo que se vende, armado con la producción propia -->
+<section class="seccion seccion-prod" aria-labelledby="t-prod">
+  <header class="seccion-cab">
+    <span class="seccion-n" aria-hidden="true">2</span>
+    <div>
+      <h2 id="t-prod">
+        Recetas de productos <span class="cuenta">{{ totalProd() }}</span>
+      </h2>
+      <p class="muted">Lo que se vende: masa y relleno de la producción propia, cuánto rinde, cuánto cuesta y cuánto se gana.</p>
+    </div>
+    <button type="button" class="btn btn-red" (click)="nueva('producto')"><app-icono nombre="mas" />Nueva receta</button>
+  </header>
+  @if (totalProd() > 6) {
+    <div class="buscador seccion-busca">
+      <app-icono nombre="search" />
+      <input
+        class="in"
+        type="search"
+        placeholder="Buscar producto…"
+        aria-label="Buscar en recetas de productos"
+        [value]="buscaProd()"
+        (input)="buscaProd.set($any($event.target).value)"
+      />
+    </div>
+  }
+  @if (tarjetas().length) {
+    <div class="recetas scroll-lista">
+      @for (x of tramo.de(tarjetas()); track x.r.id) {
+        <article class="card receta">
+          <div class="fila fila-sb" style="align-items: flex-start">
+            <h3>{{ x.p.nombre }}</h3>
+            @if (x.sinPrecio) {
+              <span class="tag tag-no">Sin precio</span>
+            } @else if (x.bajo) {
+              <span class="tag tag-poco">Margen bajo</span>
+            }
           </div>
-        </div>
-        <div class="fila">
-          <button type="button" class="btn btn-suave btn-sm" (click)="ver(x.r)"><app-icono nombre="receta" />Ver receta</button>
-          <button type="button" class="btn btn-suave btn-sm" (click)="editar(x.r)"><app-icono nombre="edit" />Editar</button>
-        </div>
-      </article>
-    }
-  </div>
-  <app-ver-mas [total]="preparaciones().length" [tramo]="tramoPrep" />
-}
+          @if (x.lleva.length) {
+            <p class="lleva"><span class="muted">Lleva:</span> {{ x.lleva.join(' + ') }}</p>
+          }
+          <div>
+            <div class="dato">
+              <span>Una tanda rinde</span><b class="num">{{ x.r.rinde }} {{ plural(x.p.unidad, x.r.rinde) }}</b>
+            </div>
+            <div class="dato">
+              <span>Cuesta fabricar 1</span><b class="num"><app-pesos [v]="x.cu" /></b>
+            </div>
+            @if (!x.sinPrecio) {
+              <div class="dato">
+                <span>Se vende a</span><b class="num"><app-pesos [v]="x.p.precio" /></b>
+              </div>
+              <div class="dato">
+                <span>Ganás por unidad</span
+                ><b class="num" [class.pos]="x.gan >= 0" [class.neg]="x.gan < 0"><app-pesos [v]="x.gan" /> ({{ x.mg }}%)</b>
+              </div>
+            }
+          </div>
+          @if (x.sinPrecio) {
+            <div class="caja-box">
+              <span
+                >Todavía no tiene precio: no se vende ni aparece en la web.
+                @if (x.cu > 0) {
+                  Para ganar el {{ datos.config().margen }}% tendría que costar <b class="num"><app-pesos [v]="x.sugerido" /></b>.
+                } @else {
+                  Cargá las compras de la mercadería para saber cuánto cuesta hacerlo.
+                }
+              </span>
+              <button type="button" class="btn btn-suave btn-sm" (click)="ponerPrecio(x.p)">Ponerle precio</button>
+            </div>
+          } @else if (x.bajo) {
+            <div class="caja-box">
+              <span
+                >Para ganar el {{ datos.config().margen }}% tendrías que vender a <b class="num"><app-pesos [v]="x.sugerido" /></b>.</span
+              >
+              <button type="button" class="btn btn-suave btn-sm" (click)="usarSugerido(x.r)">Usar ese precio</button>
+            </div>
+          }
+          <div class="fila">
+            <button type="button" class="btn btn-suave btn-sm" (click)="ver(x.r)"><app-icono nombre="receta" />Ver receta</button>
+            <button type="button" class="btn btn-suave btn-sm" (click)="editar(x.r)"><app-icono nombre="edit" />Editar</button>
+          </div>
+        </article>
+      }
+    </div>
+    <app-ver-mas [total]="tarjetas().length" [tramo]="tramo" />
+  } @else if (totalProd()) {
+    <p class="vacio-sec">No encontré “{{ buscaProd() }}”.</p>
+  } @else {
+    <p class="vacio-sec">Todavía no hay recetas de productos.</p>
+  }
+</section>
+
 <app-tutorial titulo="Cómo usar las recetas" [pasos]="tutorial" />

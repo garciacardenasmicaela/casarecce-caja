@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Icono } from '../../components/icono/icono';
 import { Tutorial } from '../../components/tutorial/tutorial';
 import { FormReceta } from '../../components/ventanas/form-receta/form-receta';
@@ -26,20 +26,50 @@ export class Recetas {
 
   protected readonly datos = inject(DatosService);
   protected readonly plural = plural;
+  /** Búsqueda de cada sección (puede haber cientos de recetas). */
+  protected readonly buscaProd = signal('');
+  protected readonly buscaPrep = signal('');
+  private readonly _reiniciar = effect(() => {
+    this.buscaProd();
+    this.tramo.reiniciar();
+  });
+  private readonly _reiniciarPrep = effect(() => {
+    this.buscaPrep();
+    this.tramoPrep.reiniciar();
+  });
+  private coincide(nombre: string, q: string): boolean {
+    const t = nombre.toLowerCase();
+    return q
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean)
+      .every((w) => t.includes(w));
+  }
   private readonly ui = inject(UiService);
 
+  /** Todas las recetas de productos (para contar) y las que coinciden con la búsqueda. */
+  protected readonly totalProd = computed(() => this.datos.recetas().filter((r) => this.datos.prod(r.prod)).length);
+  protected readonly totalPrep = computed(() => this.datos.recetas().filter((r) => this.datos.ins(r.ins)).length);
+
   protected readonly tarjetas = computed(() => {
+    const q = this.buscaProd();
     return this.datos
       .recetas()
-      .filter((r) => this.datos.prod(r.prod))
+      .filter((r) => this.datos.prod(r.prod) && this.coincide(this.datos.prod(r.prod)!.nombre, q))
       .map((r) => {
         const p = this.datos.prod(r.prod)!;
         const cu = this.datos.costoUnidad(r);
+        // Qué masas y rellenos de producción propia lleva
+        const lleva = r.ing
+          .filter(([id]) => this.datos.recetaDeInsumo(id))
+          .map(([id]) => this.datos.ins(id)?.nombre ?? '')
+          .filter(Boolean);
         const mg = this.datos.margen(r) * 100;
         return {
           r,
           p,
           cu,
+          lleva,
           gan: p.precio - cu,
           mg: Math.round(mg),
           sinPrecio: !p.precio,
@@ -54,7 +84,7 @@ export class Recetas {
   protected readonly preparaciones = computed(() =>
     this.datos
       .recetas()
-      .filter((r) => this.datos.ins(r.ins))
+      .filter((r) => this.datos.ins(r.ins) && this.coincide(this.datos.ins(r.ins)!.nombre, this.buscaPrep()))
       .map((r) => {
         const i = this.datos.ins(r.ins)!;
         const usan = this.datos.recetas().filter((x) => x.ing.some(([id]) => id === i.id)).length;
@@ -67,8 +97,8 @@ export class Recetas {
     this.ui.abrir(FormProducto, { producto: p });
   }
 
-  protected nueva(): void {
-    this.ui.abrir(FormReceta, { receta: null }, true);
+  protected nueva(tipo: 'producto' | 'preparacion' = 'producto'): void {
+    this.ui.abrir(FormReceta, { receta: null, tipo }, true);
   }
   protected ver(r: Receta): void {
     this.ui.abrir(VerReceta, { receta: r });
@@ -97,10 +127,13 @@ export class Recetas {
       'Si una receta gana menos de lo que querés, aparece la etiqueta amarilla con un precio sugerido y un botón para usarlo.',
     ],
     ['Ver y editar', '“Ver receta” muestra cada ingrediente con su cantidad exacta. “Editar” cambia cantidades o precio y recalcula.'],
-    ['Nueva receta', 'Poné el nombre, cuántas unidades salen, el precio y los ingredientes.'],
     [
-      'Preparaciones propias',
-      'La masa, la salsa fileto y otras cosas que se usan en varias recetas. Quedan como mercadería: al producir, si no alcanza, se preparan en el momento.',
+      '1 · Producción propia',
+      'Arriba: masas, rellenos, merengue… Se hacen con mercadería y quedan guardadas en kg para usarlas en los productos.',
+    ],
+    [
+      '2 · Productos',
+      'Abajo: lo que se vende. Se arman con la producción propia (masa y relleno). Cada tarjeta dice qué lleva, cuánto cuesta y cuánto se gana.',
     ],
   ];
 }

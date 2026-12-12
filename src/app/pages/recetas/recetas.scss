@@ -1,12 +1,113 @@
 /* Estilos propios de este componente (Angular los encapsula: no afectan a otras pantallas). */
-.recetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));gap:1rem}
-.receta{display:grid;gap:.6rem;align-content:start}
-.receta h3{line-height:1.15;font-size:1.05rem;font-weight:600;font-family:var(--font-display)}
-@media (max-width:700px){
-  .receta .fila{min-width:0}
-  .receta h3{overflow-wrap:anywhere}
-  .receta{min-width:0}
+
+/* Dos secciones en la misma pantalla: 1 · Producción propia (arriba) y 2 · Productos (abajo) */
+.seccion {
+  border-radius: 16px;
+  padding: 1.2rem 1.2rem 1.3rem;
+  margin-bottom: 1.6rem;
+  border: 1px solid var(--beige);
 }
-@media (max-width:700px){
-  .recetas{grid-template-columns:minmax(0,1fr)}
+.seccion-prep {
+  background: var(--ambar-100);
+  border-color: #f3dcae;
+}
+.seccion-prod {
+  background: var(--crema-2);
+}
+.seccion-cab {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.4rem 0.9rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+.seccion-cab h2 {
+  margin: 0 0 0.15rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.seccion-cab p {
+  margin: 0;
+}
+.seccion-n {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: #fff;
+}
+.seccion-prep .seccion-n {
+  background: var(--ambar);
+}
+.seccion-prod .seccion-n {
+  background: var(--rojo);
+}
+.cuenta {
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: #fff;
+  color: var(--ink-soft);
+  border-radius: 999px;
+  padding: 0.1rem 0.6rem;
+}
+.seccion-busca {
+  margin-bottom: 1rem;
+}
+.vacio-sec {
+  background: #fff;
+  border-radius: 12px;
+  padding: 1rem;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+.recetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+  gap: 1rem;
+}
+.receta {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+}
+.receta h3 {
+  line-height: 1.15;
+  font-size: 1.05rem;
+  font-weight: 600;
+  font-family: var(--font-display);
+}
+.lleva {
+  margin: 0;
+  font-size: 0.92rem;
+}
+.tag-prep {
+  background: var(--ambar-100);
+  color: var(--ambar);
+}
+
+@media (max-width: 700px) {
+  .seccion {
+    padding: 1rem 0.8rem;
+  }
+  .seccion-cab {
+    grid-template-columns: auto 1fr;
+  }
+  .seccion-cab .btn {
+    grid-column: 1 / -1;
+  }
+  .receta,
+  .receta .fila {
+    min-width: 0;
+  }
+  .receta h3 {
+    overflow-wrap: anywhere;
+  }
+  .recetas {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

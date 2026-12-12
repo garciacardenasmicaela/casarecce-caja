@@ -36,6 +36,8 @@ export class FormReceta implements OnInit {
   protected readonly ui = inject(UiService);
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly receta = input<Receta | null>(null);
+  /** Para una receta nueva: si es un producto o una preparación propia. */
+  readonly tipo = input<'producto' | 'preparacion'>('producto');
 
   protected readonly categorias = Object.entries(CATEGORIAS) as [Categoria, string][];
   protected readonly f = new FormGroup({
@@ -81,6 +83,7 @@ export class FormReceta implements OnInit {
         porCaja: p?.porCaja ? String(p.porCaja) : '',
       });
     }
+    if (!r) this.f.controls.tipo.setValue(this.tipo());
     if (r) for (const [i, q] of r.ing) this.agregarIngrediente(i, String(q));
     else this.agregarIngrediente();
   }
