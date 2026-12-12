@@ -6,7 +6,7 @@ import { FormImprevisto } from '../../components/ventanas/form-imprevisto/form-i
 import { FormRemanente } from '../../components/ventanas/form-remanente/form-remanente';
 import { FormTerminarProd } from '../../components/ventanas/form-terminar-prod/form-terminar-prod';
 import { VerJornada } from '../../components/ventanas/ver-jornada/ver-jornada';
-import { alcanza, necesidades } from '../../core/calculos';
+import { alcanza, maximoPosible, necesidades } from '../../core/calculos';
 import { CATEGORIAS, Categoria, Insumo, Jornada, PasoTutorial, Producto, Receta } from '../../core/models';
 import { cajasConRemanente, sueltoTxt } from '../../core/remanentes';
 import { DIAS, conMayuscula, horaMinutos } from '../../core/utils/fechas';
@@ -193,20 +193,54 @@ export class Produccion {
       (x) => (f === 'todo' || x.cat === f) && palabras.every((w) => `${x.nombre} ${x.catNombre}`.toLowerCase().includes(w)),
     );
   });
-  /** Lo que ya se eligió, con cuánto. */
+  /** Lo que se tocó para fabricar (en orden). La cantidad la escribe la persona: no se completa sola. */
+  protected readonly seleccion = signal<readonly string[]>([]);
   protected readonly elegidos = computed(() => {
     const plan = this.plan();
-    return this.catalogo().filter((x) => plan[x.rid] > 0);
+    const porId = new Map(this.catalogo().map((x) => [x.rid, x]));
+    return this.seleccion()
+      .map((rid) => porId.get(rid))
+      .filter((x): x is ItemCatalogo => !!x)
+      .map((x) => {
+        const r = this.datos.receta(x.rid)!;
+        const q = plan[x.rid] ?? 0;
+        // Hasta cuánto alcanza la mercadería (contando masas y rellenos que se pueden hacer en el momento)
+        const tope = maximoPosible(r, this.datos.insumos(), this.datos.recetas(), r.ins ? 0.1 : 1);
+        return { ...x, q, tope, costo: q * x.cu, falta: q > tope + 1e-9 ? this.faltantes([[r, q]]) : [] };
+      });
   });
-  /** Tocar una tarjeta: se agrega con una tanda (o se saca si ya estaba). */
-  protected elegir(x: ItemCatalogo): void {
-    if (this.plan()[x.rid]) this.escribir(x.rid, '0');
-    else this.poner(x.rid, x.tanda);
+  /** Lo elegido que todavía no tiene cantidad. */
+  protected readonly sinCantidad = computed(() => this.elegidos().filter((x) => !(x.q > 0)).length);
+  protected readonly faltanJuntos = computed(() =>
+    this.calc()
+      .filas.filter((f) => !f.ok)
+      .map((f) => `${cantTxt(-f.queda, f.i.unidad)} de ${f.i.nombre}`),
+  );
+  protected readonly hayRojo = computed(() => this.elegidos().some((x) => x.falta.length > 0));
+  protected readonly puedeSeguir = computed(() => !this.calc().vacio && !this.sinCantidad() && this.calc().alcanza);
+
+  /** "2 kg de Harina", "12 unid. de Huevo"… lo que falta para un plan. */
+  private faltantes(plan: [Receta, number][]): string[] {
+    const n = necesidades(plan, this.datos.insumos(), this.datos.recetas());
+    return Object.entries(n.uso)
+      .map(([iid, q]) => ({ i: this.datos.ins(iid)!, q }))
+      .filter((x) => x.i && x.i.stock - x.q < -1e-9)
+      .map((x) => `${cantTxt(x.q - x.i.stock, x.i.unidad)} de ${x.i.nombre}`);
   }
-  /** Los botones − y + suman o restan una tanda. */
-  protected sumarTanda(x: ItemCatalogo, signo: 1 | -1): void {
-    const n = Math.max(0, (this.plan()[x.rid] ?? 0) + signo * x.tanda);
-    this.escribir(x.rid, String(n).replace('.', ','));
+
+  /** Tocar una tarjeta: se agrega a "Lo que vas a hacer" (o se saca si ya estaba). */
+  protected elegir(x: ItemCatalogo): void {
+    if (this.seleccion().includes(x.rid)) this.quitar(x.rid);
+    else this.seleccion.update((s) => [...s, x.rid]);
+  }
+  protected quitar(rid: string): void {
+    this.seleccion.update((s) => s.filter((id) => id !== rid));
+    this.escribir(rid, '0');
+  }
+  /** Los botones − y + suman o restan de a 1 (caja o kg). */
+  protected sumar(rid: string, signo: 1 | -1): void {
+    const n = Math.max(0, (this.plan()[rid] ?? 0) + signo);
+    this.escribir(rid, String(n).replace('.', ','));
   }
 
   /** Qué se necesita para el plan y si alcanza con el stock (las preparaciones que faltan se hacen en el momento). */
@@ -291,6 +325,8 @@ export class Produccion {
   protected poner(rid: string, n: number): void {
     this.plan.update((p) => ({ ...p, [rid]: n }));
   }
+  protected readonly cantTope = (x: { prep: boolean; tope: number; unidad: string }) =>
+    x.prep ? cantTxt(x.tope, x.unidad === 'unid.' ? 'u' : x.unidad) : `${x.tope} ${x.unidad}`;
   protected anotar(campo: 'salio' | 'sobro', rid: string, texto: string): void {
     this[campo].update((v) => ({ ...v, [rid]: texto }));
   }
@@ -348,6 +384,7 @@ export class Produccion {
         preparado,
       });
       this.plan.set({});
+      this.seleccion.set([]);
       this.salio.set({});
       this.sobro.set({});
       this.paso.set(3);
@@ -357,6 +394,7 @@ export class Produccion {
   protected nueva(): void {
     this.paso.set(1);
     this.plan.set({});
+    this.seleccion.set([]);
     this.salio.set({});
     this.sobro.set({});
     this.hecho.set(null);
@@ -370,7 +408,7 @@ export class Produccion {
     ['Iniciar la producción', 'Los días que se produce, tocá “Iniciar producción de hoy”. Queda anotado el día y la hora.'],
     [
       '1 · Qué fabricar',
-      'Como en la caja: buscá o filtrá, y tocá lo que vas a hacer. A la derecha ponés cuánto (con − y + sumás o restás una tanda). Si falta masa o relleno, se prepara solo con su receta.',
+      'Como en la caja: buscá o filtrá, y tocá lo que vas a hacer. A la derecha escribí cuánto querés fabricar: te dice cuánto gastás y hasta cuánto te alcanza. Si no alcanza, se pone en rojo con lo que falta.',
     ],
     [
       '2 · Anotar lo que salió',

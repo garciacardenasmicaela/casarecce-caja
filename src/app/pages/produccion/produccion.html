@@ -80,9 +80,7 @@
                 >
                   <span class="tag" [class.tag-prep]="x.prep">{{ x.prep ? 'Producción propia' : x.catNombre }}</span>
                   <b>{{ x.nombre }}</b>
-                  <small class="muted"
-                    >Una tanda: {{ x.tandaTxt }} · <app-pesos [v]="x.cu" /> {{ x.prep ? 'el ' + x.unidad : 'c/u' }}</small
-                  >
+                  <small class="muted">Cuesta <app-pesos [v]="x.cu" /> {{ x.prep ? 'el ' + x.unidad : 'c/u' }}</small>
                   @if (plan()[x.rid]) {
                     <span class="elegido-t"><app-icono nombre="check" />Elegido</span>
                   }
@@ -99,42 +97,78 @@
 
         <aside class="card plan-card" aria-label="Lo que vas a hacer">
           <h2 style="margin-bottom: 0.2rem">Lo que vas a hacer</h2>
-          <p class="muted" style="margin-bottom: 0.6rem">Tocá a la izquierda lo que querés fabricar y poné cuánto.</p>
+          <p class="muted" style="margin-bottom: 0.6rem">Tocá a la izquierda lo que querés fabricar y escribí cuánto.</p>
           @for (x of elegidos(); track x.rid) {
-            <div class="plan-fila">
-              <div>
-                <b>{{ x.nombre }}</b><br /><small class="muted">{{ x.prep ? 'Producción propia' : x.catNombre }}</small>
+            <div class="plan-item" [class.mal]="x.falta.length > 0">
+              <div class="pi-cab">
+                <div>
+                  <b>{{ x.nombre }}</b><br /><small class="muted">{{ x.prep ? 'Producción propia' : x.catNombre }}</small>
+                </div>
+                <button type="button" class="icono-btn" [attr.aria-label]="'Quitar ' + x.nombre" (click)="quitar(x.rid)">
+                  <app-icono nombre="trash" />
+                </button>
               </div>
-              <div class="cant">
-                <button type="button" class="icono-btn" [attr.aria-label]="'Menos ' + x.nombre" (click)="sumarTanda(x, -1)">
+              <div class="pi-cant">
+                <button type="button" class="icono-btn" [attr.aria-label]="'Menos ' + x.nombre" (click)="sumar(x.rid, -1)">
                   <app-icono nombre="menos" />
                 </button>
                 <input
                   class="in num"
                   [attr.inputmode]="x.prep ? 'decimal' : 'numeric'"
+                  placeholder="¿Cuánto?"
                   [attr.aria-label]="'Cuánto de ' + x.nombre"
-                  [value]="plan()[x.rid]"
-                  (change)="escribir(x.rid, $any($event.target).value)"
+                  [value]="x.q || ''"
+                  (input)="escribir(x.rid, $any($event.target).value)"
                 />
-                <button type="button" class="icono-btn" [attr.aria-label]="'Más ' + x.nombre" (click)="sumarTanda(x, 1)">
+                <button type="button" class="icono-btn" [attr.aria-label]="'Más ' + x.nombre" (click)="sumar(x.rid, 1)">
                   <app-icono nombre="mas" />
                 </button>
-                <span class="muted u">{{ x.unidad }}</span>
+                <span class="muted">{{ x.unidad }}</span>
+                @if (x.q > 0) {
+                  <span class="pi-costo num"
+                    >gastás <b><app-pesos [v]="x.costo" /></b
+                  ></span>
+                }
               </div>
-              <button type="button" class="icono-btn" [attr.aria-label]="'Quitar ' + x.nombre" (click)="escribir(x.rid, '0')">
-                <app-icono nombre="trash" />
-              </button>
+              @if (x.falta.length) {
+                <p class="pi-falta" role="alert">
+                  <app-icono nombre="alert" />
+                  <span
+                    >No alcanza: falta {{ x.falta.join(', ') }}.
+                    @if (x.tope > 0) {
+                      Te alcanza hasta {{ cantTope(x) }}.
+                      <button type="button" class="link-btn" (click)="poner(x.rid, x.tope)">Poner {{ cantTope(x) }}</button>
+                    }
+                  </span>
+                </p>
+              } @else {
+                <small class="muted">{{ x.tope > 0 ? 'Te alcanza hasta ' + cantTope(x) : 'No hay mercadería para hacerlo' }}</small>
+              }
             </div>
           } @empty {
             <p class="vacio-sec">Todavía no elegiste nada.</p>
           }
           @if (!calc().vacio) {
+            @if (faltanJuntos().length && !hayRojo()) {
+              <p class="pi-falta" role="alert" style="margin-top: 0.6rem">
+                <app-icono nombre="alert" /><span>Cada uno alcanza, pero todo junto no: falta {{ faltanJuntos().join(', ') }}.</span>
+              </p>
+            }
             <div class="dato" style="margin-top: 0.6rem">
-              <span>Cuesta</span><b class="num"><app-pesos [v]="calc().costo" /></b>
+              <span>Gastás en total</span><b class="num"><app-pesos [v]="calc().costo" /></b>
             </div>
           }
-          <button type="button" class="btn btn-red" style="width: 100%; margin-top: 0.8rem" [disabled]="calc().vacio" (click)="paso.set(2)">
-            Ver si me alcanza <app-icono nombre="der" />
+          @if (sinCantidad()) {
+            <small class="muted">Poné cuánto vas a fabricar de cada cosa.</small>
+          }
+          <button
+            type="button"
+            class="btn btn-red"
+            style="width: 100%; margin-top: 0.8rem"
+            [disabled]="!puedeSeguir()"
+            (click)="paso.set(2)"
+          >
+            Seguir <app-icono nombre="der" />
           </button>
         </aside>
       </div>
