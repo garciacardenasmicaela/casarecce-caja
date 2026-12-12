@@ -47,111 +47,96 @@
 
   @switch (paso()) {
     @case (1) {
-      <div class="card">
-        <h2 style="margin-bottom: 0.2rem">Producción propia</h2>
-        <p class="muted" style="margin-bottom: 0.4rem">Masas, rellenos, merengue… Quedan guardadas para hacer los productos.</p>
-        <div class="scroll-lista">
-          @for (x of tramoPrep.de(preparaciones()); track x.r.id) {
-            <div class="prod-fila">
-              <div>
-                <b>{{ x.i.nombre }}</b><br /><span class="muted"
-                  >Una tanda = {{ x.r.rinde }} {{ x.unidad }} · cuesta <span class="num"><app-pesos [v]="x.cu" /></span> el {{ x.unidad }} ·
-                  hay {{ cantTxt(x.i.stock, x.i.unidad) }}</span
-                >
-              </div>
-              <div>
-                @if (x.max > 0) {
-                  <span class="tag tag-ok">Alcanza para {{ cantTxt(x.max, x.i.unidad) }}</span>
-                } @else {
-                  <span class="tag tag-no">Falta mercadería</span>
-                }
-              </div>
-              <div class="fila" style="flex-wrap: nowrap">
-                <input
-                  class="in num"
-                  style="text-align: center"
-                  inputmode="decimal"
-                  [attr.aria-label]="x.unidad + ' de ' + x.i.nombre"
-                  [placeholder]="x.unidad"
-                  [value]="plan()[x.r.id] || ''"
-                  (change)="escribir(x.r.id, $any($event.target).value)"
-                />
+      <div class="grid2">
+        <section aria-label="Qué se puede fabricar">
+          <div class="buscador">
+            <app-icono nombre="search" />
+            <input
+              class="in"
+              type="search"
+              placeholder="Buscar masa, relleno o producto…"
+              autocomplete="off"
+              aria-label="Buscar qué fabricar"
+              [value]="busqueda()"
+              (input)="busqueda.set($any($event.target).value)"
+            />
+          </div>
+          <div class="chips" style="margin: 0.8rem 0 1rem">
+            @for (c of filtros(); track c.id) {
+              <button type="button" class="chip" [attr.aria-pressed]="filtro() === c.id" (click)="filtro.set(c.id)">
+                {{ c.nombre }}<span class="n">{{ c.cant }}</span>
+              </button>
+            }
+          </div>
+          @if (visibles().length) {
+            <div class="catalogo scroll-lista">
+              @for (x of tramoCat.de(visibles()); track x.rid) {
                 <button
                   type="button"
-                  class="btn btn-suave btn-sm"
-                  [disabled]="!x.max"
-                  title="Poner el máximo"
-                  (click)="poner(x.r.id, x.max)"
+                  class="cat-item"
+                  [class.elegido]="!!plan()[x.rid]"
+                  [attr.aria-pressed]="!!plan()[x.rid]"
+                  (click)="elegir(x)"
                 >
-                  Máx.
+                  <span class="tag" [class.tag-prep]="x.prep">{{ x.prep ? 'Producción propia' : x.catNombre }}</span>
+                  <b>{{ x.nombre }}</b>
+                  <small class="muted"
+                    >Una tanda: {{ x.tandaTxt }} · <app-pesos [v]="x.cu" /> {{ x.prep ? 'el ' + x.unidad : 'c/u' }}</small
+                  >
+                  @if (plan()[x.rid]) {
+                    <span class="elegido-t"><app-icono nombre="check" />Elegido</span>
+                  }
                 </button>
-              </div>
+              }
             </div>
-          } @empty {
-            <p class="muted">Todavía no hay recetas de producción propia. Cargalas en Recetas.</p>
-          }
-        </div>
-        <app-ver-mas [total]="preparaciones().length" [tramo]="tramoPrep" />
-      </div>
-
-      <div class="card" style="margin-top: 1rem">
-        <h2 style="margin-bottom: 0.2rem">Productos</h2>
-        <p class="muted" style="margin-bottom: 0.4rem">Si falta masa o relleno hecho, se prepara solo con su receta.</p>
-        <div class="scroll-lista">
-          @for (x of tramo.de(recetas()); track x.r.id) {
-            <div class="prod-fila">
-              <div>
-                <b>{{ x.p.nombre }}</b><br /><span class="muted"
-                  >Una tanda = {{ x.r.rinde }} {{ plural(x.p.unidad, x.r.rinde) }} · cuesta
-                  <span class="num"><app-pesos [v]="x.cu" /></span> c/u</span
-                >
-              </div>
-              <div>
-                @if (x.max > 0) {
-                  <span class="tag tag-ok">Podés hacer hasta {{ x.max }}</span>
-                } @else {
-                  <span class="tag tag-no">Falta mercadería</span>
-                }
-              </div>
-              <div class="fila" style="flex-wrap: nowrap">
-                <input
-                  class="in num"
-                  style="text-align: center"
-                  inputmode="numeric"
-                  [attr.aria-label]="'Unidades de ' + x.p.nombre"
-                  placeholder="0"
-                  [value]="plan()[x.r.id] || ''"
-                  (input)="escribir(x.r.id, $any($event.target).value)"
-                />
-                <button
-                  type="button"
-                  class="btn btn-suave btn-sm"
-                  [disabled]="!x.max"
-                  title="Poner el máximo"
-                  (click)="poner(x.r.id, x.max)"
-                >
-                  Máx.
-                </button>
-              </div>
-            </div>
-          } @empty {
-            <p class="muted">Todavía no hay recetas de productos. Cargalas en Recetas.</p>
-          }
-        </div>
-        <app-ver-mas [total]="recetas().length" [tramo]="tramo" />
-      </div>
-
-      <div class="fila fila-sb" style="margin-top: 1rem">
-        <span class="muted">
-          @if (!calc().vacio) {
-            Poniendo a hacer <b>{{ calc().unidades }}</b> unidades · cuesta <b class="num"><app-pesos [v]="calc().costo" /></b>
+            <app-ver-mas [total]="visibles().length" [tramo]="tramoCat" />
+          } @else if (catalogo().length) {
+            <p class="vacio-sec">No encontré “{{ busqueda() }}”. Probá con otra palabra.</p>
           } @else {
-            Todavía no elegiste nada
+            <p class="vacio-sec">Todavía no hay recetas. Cargalas en Recetas.</p>
           }
-        </span>
-        <button type="button" class="btn btn-red" [disabled]="calc().vacio" (click)="paso.set(2)">
-          Ver si me alcanza <app-icono nombre="der" />
-        </button>
+        </section>
+
+        <aside class="card plan-card" aria-label="Lo que vas a hacer">
+          <h2 style="margin-bottom: 0.2rem">Lo que vas a hacer</h2>
+          <p class="muted" style="margin-bottom: 0.6rem">Tocá a la izquierda lo que querés fabricar y poné cuánto.</p>
+          @for (x of elegidos(); track x.rid) {
+            <div class="plan-fila">
+              <div>
+                <b>{{ x.nombre }}</b><br /><small class="muted">{{ x.prep ? 'Producción propia' : x.catNombre }}</small>
+              </div>
+              <div class="cant">
+                <button type="button" class="icono-btn" [attr.aria-label]="'Menos ' + x.nombre" (click)="sumarTanda(x, -1)">
+                  <app-icono nombre="menos" />
+                </button>
+                <input
+                  class="in num"
+                  [attr.inputmode]="x.prep ? 'decimal' : 'numeric'"
+                  [attr.aria-label]="'Cuánto de ' + x.nombre"
+                  [value]="plan()[x.rid]"
+                  (change)="escribir(x.rid, $any($event.target).value)"
+                />
+                <button type="button" class="icono-btn" [attr.aria-label]="'Más ' + x.nombre" (click)="sumarTanda(x, 1)">
+                  <app-icono nombre="mas" />
+                </button>
+                <span class="muted u">{{ x.unidad }}</span>
+              </div>
+              <button type="button" class="icono-btn" [attr.aria-label]="'Quitar ' + x.nombre" (click)="escribir(x.rid, '0')">
+                <app-icono nombre="trash" />
+              </button>
+            </div>
+          } @empty {
+            <p class="vacio-sec">Todavía no elegiste nada.</p>
+          }
+          @if (!calc().vacio) {
+            <div class="dato" style="margin-top: 0.6rem">
+              <span>Cuesta</span><b class="num"><app-pesos [v]="calc().costo" /></b>
+            </div>
+          }
+          <button type="button" class="btn btn-red" style="width: 100%; margin-top: 0.8rem" [disabled]="calc().vacio" (click)="paso.set(2)">
+            Ver si me alcanza <app-icono nombre="der" />
+          </button>
+        </aside>
       </div>
     }
     @case (2) {

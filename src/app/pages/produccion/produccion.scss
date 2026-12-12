@@ -42,3 +42,25 @@
   .dia-fila{grid-template-columns:1fr auto;}
   .dia-fila .nota{display:none}
 }
+
+/* Paso 1: elegir qué fabricar (como en la caja) */
+.catalogo{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:.8rem}
+.cat-item{display:grid;gap:.35rem;align-content:start;text-align:left;background:#fff;border:2px solid var(--beige);border-radius:14px;padding:.9rem 1rem;cursor:pointer;font:inherit;color:inherit;min-height:120px;transition:border-color .15s,box-shadow .15s}
+.cat-item:hover{border-color:#bdbac6}
+.cat-item:focus-visible{outline:3px solid var(--carbon);outline-offset:2px}
+.cat-item.elegido{border-color:var(--verde);box-shadow:0 0 0 3px var(--verde-100)}
+.cat-item .tag{justify-self:start}
+.cat-item b{font-size:1.05rem;line-height:1.2}
+.tag-prep{background:var(--ambar-100);color:var(--ambar)}
+.elegido-t{display:flex;align-items:center;gap:.3rem;color:var(--verde);font-weight:700;font-size:.9rem}
+.vacio-sec{background:var(--beige-200);border-radius:12px;padding:1rem;color:var(--ink-soft);margin:0}
+.plan-card{position:sticky;top:1rem}
+.plan-fila{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.5rem;align-items:center;padding:.6rem 0;border-bottom:1px solid #EFEEF3}
+.plan-fila .cant{display:flex;align-items:center;gap:.25rem}
+.plan-fila .cant .in{width:70px;text-align:center;padding-inline:.3rem}
+.plan-fila .u{min-width:2.6rem;font-size:.85rem}
+@media (max-width:700px){
+  .plan-card{position:static}
+  .plan-fila{grid-template-columns:1fr auto}
+  .plan-fila .cant{grid-column:1/-1}
+}

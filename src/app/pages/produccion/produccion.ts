@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { EventoFila } from '../../components/evento-fila/evento-fila';
 import { Icono } from '../../components/icono/icono';
 import { Tutorial } from '../../components/tutorial/tutorial';
@@ -6,8 +6,8 @@ import { FormImprevisto } from '../../components/ventanas/form-imprevisto/form-i
 import { FormRemanente } from '../../components/ventanas/form-remanente/form-remanente';
 import { FormTerminarProd } from '../../components/ventanas/form-terminar-prod/form-terminar-prod';
 import { VerJornada } from '../../components/ventanas/ver-jornada/ver-jornada';
-import { alcanza, maximoPosible, necesidades } from '../../core/calculos';
-import { Insumo, Jornada, PasoTutorial, Producto, Receta } from '../../core/models';
+import { alcanza, necesidades } from '../../core/calculos';
+import { CATEGORIAS, Categoria, Insumo, Jornada, PasoTutorial, Producto, Receta } from '../../core/models';
 import { cajasConRemanente, sueltoTxt } from '../../core/remanentes';
 import { DIAS, conMayuscula, horaMinutos } from '../../core/utils/fechas';
 import { cantTxt, num, plural } from '../../core/utils/formatos';
@@ -29,6 +29,20 @@ interface FilaPlan {
   tiene: number;
   queda: number;
   ok: boolean;
+}
+
+/** Algo que se puede fabricar (una preparación propia o un producto). */
+interface ItemCatalogo {
+  rid: string;
+  nombre: string;
+  prep: boolean;
+  cat: 'prep' | Categoria;
+  catNombre: string;
+  /** Lo que rinde una tanda (en kg o en cajas). */
+  tanda: number;
+  tandaTxt: string;
+  unidad: string;
+  cu: number;
 }
 
 /** Lo que se puso a hacer, para anotar después lo que salió y lo que sobró. */
@@ -54,8 +68,6 @@ interface ItemPlan {
   styleUrl: './produccion.scss',
 })
 export class Produccion {
-  protected readonly tramo = new Tramo(15);
-  protected readonly tramoPrep = new Tramo(15);
   protected readonly tramoHoy = new Tramo(10);
   protected readonly tramoRem = new Tramo(10);
   protected readonly tramoDias = new Tramo(10);
@@ -116,26 +128,86 @@ export class Produccion {
   }
 
   // ---------- Qué fabricar ----------
-  /** Productos para vender, con para cuántos alcanza la mercadería y cuánto cuesta cada uno. */
-  protected readonly recetas = computed(() => {
-    return this.datos
-      .recetas()
-      .filter((r) => this.datos.prod(r.prod))
-      .map((r) => ({ r, p: this.datos.prod(r.prod)!, max: this.maxPosible(r), cu: this.datos.costoUnidad(r) }))
-      .sort((a, b) => a.p.nombre.localeCompare(b.p.nombre));
+  // ---------- Elegir qué fabricar (como en la caja: buscar, filtrar y tocar) ----------
+  protected readonly busqueda = signal('');
+  protected readonly filtro = signal<'todo' | 'prep' | Categoria>('todo');
+  protected readonly tramoCat = new Tramo(12);
+  private readonly _reiniciarCat = effect(() => {
+    this.busqueda();
+    this.filtro();
+    this.tramoCat.reiniciar();
   });
 
-  /** Producción propia (masas, rellenos, merengue…): en kg / l, quedan guardadas para usar en los productos. */
-  protected readonly preparaciones = computed(() => {
-    return this.datos
-      .recetas()
-      .filter((r) => this.datos.ins(r.ins))
-      .map((r) => {
-        const i = this.datos.ins(r.ins)!;
-        return { r, i, max: this.maxPosible(r), cu: this.datos.costoUnidad(r), unidad: i.unidad === 'u' ? 'unid.' : i.unidad };
-      })
-      .sort((a, b) => a.i.nombre.localeCompare(b.i.nombre));
+  /** Todo lo que se puede fabricar: primero la producción propia, después los productos. */
+  protected readonly catalogo = computed<ItemCatalogo[]>(() => {
+    const items: ItemCatalogo[] = [];
+    for (const r of this.datos.recetas()) {
+      const i = this.datos.ins(r.ins);
+      const p = this.datos.prod(r.prod);
+      if (i) {
+        const unidad = i.unidad === 'u' ? 'unid.' : i.unidad;
+        items.push({
+          rid: r.id,
+          nombre: i.nombre,
+          prep: true,
+          cat: 'prep',
+          catNombre: 'Producción propia',
+          tanda: r.rinde,
+          tandaTxt: cantTxt(r.rinde, i.unidad),
+          unidad,
+          cu: this.datos.costoUnidad(r),
+        });
+      } else if (p) {
+        items.push({
+          rid: r.id,
+          nombre: p.nombre,
+          prep: false,
+          cat: p.categoria,
+          catNombre: CATEGORIAS[p.categoria] ?? '',
+          tanda: r.rinde,
+          tandaTxt: `${r.rinde} ${plural(p.unidad, r.rinde)}`,
+          unidad: plural(p.unidad, 2),
+          cu: this.datos.costoUnidad(r),
+        });
+      }
+    }
+    return items.sort((a, b) => Number(a.prep === false) - Number(b.prep === false) || a.nombre.localeCompare(b.nombre));
   });
+  protected readonly filtros = computed(() => {
+    const c = this.catalogo();
+    const lista: { id: 'todo' | 'prep' | Categoria; nombre: string; cant: number }[] = [
+      { id: 'todo', nombre: 'Todo', cant: c.length },
+      { id: 'prep', nombre: 'Producción propia', cant: c.filter((x) => x.prep).length },
+      ...(Object.entries(CATEGORIAS) as [Categoria, string][]).map(([id, nombre]) => ({
+        id,
+        nombre,
+        cant: c.filter((x) => x.cat === id).length,
+      })),
+    ];
+    return lista.filter((f) => f.id === 'todo' || f.cant > 0);
+  });
+  protected readonly visibles = computed(() => {
+    const f = this.filtro();
+    const palabras = this.busqueda().toLowerCase().split(/\s+/).filter(Boolean);
+    return this.catalogo().filter(
+      (x) => (f === 'todo' || x.cat === f) && palabras.every((w) => `${x.nombre} ${x.catNombre}`.toLowerCase().includes(w)),
+    );
+  });
+  /** Lo que ya se eligió, con cuánto. */
+  protected readonly elegidos = computed(() => {
+    const plan = this.plan();
+    return this.catalogo().filter((x) => plan[x.rid] > 0);
+  });
+  /** Tocar una tarjeta: se agrega con una tanda (o se saca si ya estaba). */
+  protected elegir(x: ItemCatalogo): void {
+    if (this.plan()[x.rid]) this.escribir(x.rid, '0');
+    else this.poner(x.rid, x.tanda);
+  }
+  /** Los botones − y + suman o restan una tanda. */
+  protected sumarTanda(x: ItemCatalogo, signo: 1 | -1): void {
+    const n = Math.max(0, (this.plan()[x.rid] ?? 0) + signo * x.tanda);
+    this.escribir(x.rid, String(n).replace('.', ','));
+  }
 
   /** Qué se necesita para el plan y si alcanza con el stock (las preparaciones que faltan se hacen en el momento). */
   protected readonly calc = computed(() => {
@@ -202,11 +274,6 @@ export class Produccion {
   }
   protected sacar(p: Producto): void {
     this.ui.abrir(FormRemanente, { producto: p });
-  }
-
-  /** Para cuánto alcanza la mercadería (contando las preparaciones que se pueden hacer en el momento). */
-  private maxPosible(r: Receta): number {
-    return maximoPosible(r, this.datos.insumos(), this.datos.recetas(), r.ins ? 0.1 : 1);
   }
 
   protected escribir(rid: string, texto: string): void {
@@ -303,7 +370,7 @@ export class Produccion {
     ['Iniciar la producción', 'Los días que se produce, tocá “Iniciar producción de hoy”. Queda anotado el día y la hora.'],
     [
       '1 · Qué fabricar',
-      'Arriba, la producción propia (masas, rellenos, merengue…). Abajo, los productos. Escribí cuánto ponés a hacer. Si falta masa o relleno, se prepara sola con su receta.',
+      'Como en la caja: buscá o filtrá, y tocá lo que vas a hacer. A la derecha ponés cuánto (con − y + sumás o restás una tanda). Si falta masa o relleno, se prepara solo con su receta.',
     ],
     [
       '2 · Anotar lo que salió',
