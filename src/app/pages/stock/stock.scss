@@ -6,3 +6,9 @@
 .barra{height:6px}
 .thumb{width:48px;height:48px;border-radius:8px;object-fit:cover;background:var(--beige-200);flex:none}
 .item.con-thumb{grid-template-columns:auto minmax(0,1.6fr) minmax(0,1fr) auto}
+
+/* Mini título de cada parte, con qué es y para qué sirve */
+.mini-tit{margin:0 0 .9rem;padding-left:.9rem;border-left:4px solid var(--rojo)}
+.mini-tit h2{display:flex;align-items:center;gap:.5rem;margin:0 0 .2rem;font-size:1.2rem}
+.mini-tit .n{width:28px;height:28px;border-radius:50%;background:var(--rojo);color:#fff;display:grid;place-items:center;font-size:.95rem;font-weight:800}
+.mini-tit p{margin:0;max-width:75ch}

@@ -10,9 +10,18 @@
   </div>
 </div>
 
-@if (pestana() === 'insumos') {
-  <app-lista-compras />
-}
+<header class="mini-tit">
+  @if (pestana() === 'insumos') {
+    <h2><span class="n" aria-hidden="true">1</span>Tu mercadería</h2>
+    <p class="muted">
+      Todo lo que tenés para cocinar (harina, huevos, ricota…): cuánto hay y cuánto cuesta. Acá cargás las compras y agregás mercadería
+      nueva. Cuando producís, se descuenta sola.
+    </p>
+  } @else {
+    <h2><span class="n" aria-hidden="true">1</span>Productos para vender</h2>
+    <p class="muted">Lo que ya está hecho y listo para la caja: cuántas cajas hay de cada uno. Sube al producir y baja al vender.</p>
+  }
+</header>
 
 <div class="fila fila-sb" style="margin-bottom: 1rem">
   <div class="buscador grow" style="max-width: 520px">
@@ -120,6 +129,14 @@
 </div>
 
 @if (pestana() === 'insumos') {
+  <header class="mini-tit" style="margin-top: 2rem">
+    <h2><span class="n" aria-hidden="true">2</span>Lista de compras</h2>
+    <p class="muted">
+      Lo que se está por acabar (quedó menos del mínimo que pusiste). Sirve para saber qué comprar y cuánto: copiala o mandala por WhatsApp
+      al proveedor. Cuando cargás la compra arriba, sale de la lista.
+    </p>
+  </header>
+  <app-lista-compras />
   <app-tutorial titulo="Cómo usar el stock de mercadería" [pasos]="tutorialInsumos" />
 } @else {
   <app-tutorial titulo="Cómo usar el stock de productos" [pasos]="tutorialProductos" />

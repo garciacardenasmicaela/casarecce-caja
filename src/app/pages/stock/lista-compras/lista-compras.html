@@ -1,14 +1,16 @@
 @if (lista().length) {
   <div class="card lista-compras" #tarjeta style="margin-bottom: 1rem">
     <div class="fila fila-sb">
-      <h2>Lista de compras</h2>
+      <b>{{ lista().length }} {{ lista().length === 1 ? 'cosa para comprar' : 'cosas para comprar' }}</b>
       <div class="fila" style="gap: 0.4rem">
         <button type="button" class="btn btn-suave btn-sm" (click)="copiar()">Copiar</button>
         <button type="button" class="btn btn-suave btn-sm" (click)="whatsapp()"><app-icono nombre="wa" />WhatsApp</button>
         <button type="button" class="btn btn-suave btn-sm" (click)="imprimir()"><app-icono nombre="print" />Imprimir</button>
       </div>
     </div>
-    <p class="muted" style="margin-bottom: 0.4rem">Lo que se está por acabar, con la cantidad sugerida para tener 3 veces el mínimo.</p>
+    <p class="muted" style="margin-bottom: 0.4rem">
+      Al lado de cada una: cuánto conviene comprar (para tener 3 veces el mínimo) y cuánto sale.
+    </p>
     <div class="scroll-lista">
       @for (x of tramo.de(lista()); track x.i.id) {
         <div class="fila-c">
@@ -23,5 +25,9 @@
     <div class="fila fila-sb" style="margin-top: 0.6rem">
       <span class="muted">Total estimado</span><b class="num" style="font-size: 1.2rem"><app-pesos [v]="total()" /></b>
     </div>
+  </div>
+} @else {
+  <div class="card" style="margin-bottom: 1rem">
+    <p class="muted" style="margin: 0">No falta nada por ahora: toda la mercadería está por encima de su mínimo.</p>
   </div>
 }
