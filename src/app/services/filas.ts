@@ -86,6 +86,8 @@ export const aProd = (p: Fila): Evento => ({
   ins: p['insumo_id'] ? String(p['insumo_id']) : undefined,
   nombre: String(p['nombre']),
   unidades: num(p['unidades']),
+  esperado: p['esperado'] == null ? undefined : num(p['esperado']),
+  remanente: num(p['remanente']) || undefined,
   costo: num(p['costo']),
 });
 export const aCompra = (c: Fila): Evento => ({

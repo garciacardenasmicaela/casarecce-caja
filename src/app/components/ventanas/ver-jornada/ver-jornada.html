@@ -1,0 +1,105 @@
+<h2>Producción del {{ titulo() }}</h2>
+<p class="muted">{{ horario() }}</p>
+@if (jornada().notas) {
+  <p style="margin-top: 0.4rem"><b>Notas:</b> {{ jornada().notas }}</p>
+}
+
+@if (error()) {
+  <p class="neg" style="margin-top: 1rem">No se pudo leer este día. Revisá internet e intentá de nuevo.</p>
+} @else if (!r()) {
+  <p class="muted" style="margin-top: 1rem">Cargando…</p>
+} @else {
+  <h3>Lo que se fabricó</h3>
+  @if (filas().length) {
+    <div class="tabla-wrap scroll-lista">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th>Qué</th>
+            <th class="d">Se puso a hacer</th>
+            <th class="d">Salió</th>
+            <th class="d">Diferencia</th>
+            <th class="d">Remanente</th>
+            <th class="d">Costo</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (x of filas(); track $index) {
+            <tr>
+              <td>
+                <b>{{ x.nombre }}</b><br /><small class="muted">{{ x.hora }}{{ x.prep ? ' · producción propia' : '' }}</small>
+              </td>
+              <td class="d num">{{ x.esp }}</td>
+              <td class="d num">{{ x.salio }}</td>
+              <td class="d num dif" [class.pos]="x.dif > 0" [class.neg]="x.dif < 0">{{ x.difTxt }}</td>
+              <td class="d num">{{ x.rem || '—' }}</td>
+              <td class="d num"><app-pesos [v]="x.costo" /></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="dato">
+      <span>Costo de lo fabricado (productos)</span><b class="num"><app-pesos [v]="totales().costo" /></b>
+    </div>
+  } @else {
+    <p class="muted">Ese día no se registró nada.</p>
+  }
+
+  <h3>Mercadería que se usó</h3>
+  @if (r()!.usado.length) {
+    <div class="tabla-wrap scroll-lista">
+      <table class="tabla">
+        <tbody>
+          @for (x of r()!.usado; track x.nombre) {
+            <tr>
+              <td>{{ x.nombre }}</td>
+              <td class="d num">{{ cantTxt(+x.cantidad, x.unidad) }}</td>
+              <td class="d num"><app-pesos [v]="+x.costo" /></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p class="muted">—</p>
+  }
+
+  <h3>Lo que se tiró</h3>
+  @if (r()!.tirado.length) {
+    <div class="tabla-wrap scroll-lista">
+      <table class="tabla">
+        <tbody>
+          @for (x of r()!.tirado; track $index) {
+            <tr>
+              <td>
+                {{ x.nombre }}<br /><small class="muted">{{ x.motivo }}</small>
+              </td>
+              <td class="d num">{{ cantTxt(+x.cantidad, x.unidad) }}</td>
+              <td class="d num neg"><app-pesos [v]="+x.costo" /></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="dato">
+      <span>Pérdida</span><b class="num neg"><app-pesos [v]="totales().tirado" /></b>
+    </div>
+  } @else {
+    <p class="muted">No se tiró nada.</p>
+  }
+
+  @if (r()!.remanentes.length) {
+    <h3>Remanentes</h3>
+    <ul class="scroll-lista" style="padding-left: 1.1rem">
+      @for (x of r()!.remanentes; track $index) {
+        <li>
+          <b>{{ x.nombre }}</b> · {{ remTxt(x) }}
+        </li>
+      }
+    </ul>
+  }
+}
+<div class="pie">
+  <button type="button" class="btn btn-suave" (click)="ui.cerrar()">Cerrar</button>
+</div>

@@ -16,6 +16,21 @@ export interface Producto {
   diasVence?: number;
   /** false = no aparece en la web (por ejemplo, mientras no tiene precio). */
   enWeb: boolean;
+  /** Cuántas planchas o unidades sueltas lleva una caja (para armar cajas con el remanente). */
+  porCaja?: number;
+  /** Cómo se cuenta lo que sobra suelto. */
+  suelto: 'unidad' | 'plancha';
+  /** Lo que sobró suelto de las producciones (planchas o unidades). */
+  remanente: number;
+}
+
+/** Un día de producción: se inicia, se fabrica y se termina. */
+export interface Jornada {
+  id: string;
+  dia: string; // AAAA-MM-DD
+  inicio: number;
+  fin?: number;
+  notas: string;
 }
 
 /** Mercadería para cocinar (harina, huevos…). */
@@ -102,7 +117,12 @@ export interface EventoProd extends EventoBase {
   ins?: string;
   /** Nombre guardado del producto (por si después se borra). */
   nombre: string;
+  /** Lo que salió de verdad (lo que dio la máquina). */
   unidades: number;
+  /** Lo que se puso a hacer (si es distinto de lo que salió). */
+  esperado?: number;
+  /** Planchas o unidades sueltas que sobraron. */
+  remanente?: number;
   costo: number;
 }
 

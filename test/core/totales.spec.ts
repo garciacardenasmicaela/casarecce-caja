@@ -8,7 +8,7 @@ const insumos: Insumo[] = [
   { id: 'huevo', nombre: 'Huevos', unidad: 'u', stock: 12, costo: 250, min: 30 },
 ];
 const productos: Producto[] = [
-  { id: 'tag', nombre: 'Tagliatelle', categoria: 'pastas', precio: 3000, stock: 5, unidad: 'paquete', enWeb: true },
+  { id: 'tag', nombre: 'Tagliatelle', categoria: 'pastas', precio: 3000, stock: 5, unidad: 'paquete', enWeb: true, suelto: 'unidad', remanente: 0 },
 ];
 const receta: Receta = {
   id: 'r1',

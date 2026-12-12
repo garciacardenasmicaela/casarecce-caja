@@ -2,6 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { medioTxt, pagosDe } from '../../core/calculos';
 import { Evento, EventoCobro, EventoCompra, EventoImprevisto, EventoMerma, EventoProd, EventoVenta } from '../../core/models';
 import { cantTxt } from '../../core/utils/formatos';
+import { sueltoTxt } from '../../core/remanentes';
 import { diaMes, horaMinutos } from '../../core/utils/fechas';
 import { DatosService } from '../../services/datos.service';
 import { Pesos } from '../../shared/pesos/pesos';
@@ -50,6 +51,18 @@ export class EventoFila {
   protected cantProd(e: EventoProd): string {
     if (!e.ins) return `${e.unidades} ×`;
     return `${cantTxt(e.unidades, this.datos.ins(e.ins)?.unidad ?? 'kg')} de`;
+  }
+  /** "se pusieron a hacer 20 · sobraron 2 planchas" (si la máquina no dio justo). */
+  protected extraProd(e: EventoProd): string {
+    const partes: string[] = [];
+    if (e.esperado != null && Math.abs(e.esperado - e.unidades) > 1e-9) {
+      partes.push(`se puso a hacer ${e.ins ? cantTxt(e.esperado, this.datos.ins(e.ins)?.unidad ?? 'kg') : e.esperado}`);
+    }
+    if (e.remanente) {
+      const p = this.datos.prod(e.prod);
+      partes.push(`sobró ${sueltoTxt(e.remanente, p?.suelto ?? 'unidad')} suelto`);
+    }
+    return partes.join(' · ');
   }
   /** Lo que dejó el cliente al momento de una venta con seña. */
   protected dejo(e: EventoVenta): number {

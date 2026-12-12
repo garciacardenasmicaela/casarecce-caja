@@ -16,3 +16,29 @@
 }
 
 .prep-adelantar summary{cursor:pointer;padding:.2rem 0 .6rem;display:flex;gap:.5rem;flex-wrap:wrap;align-items:baseline}
+
+/* Día de producción: iniciar / en curso */
+.inicio-dia{display:grid;grid-template-columns:auto 1fr auto;gap:1rem;align-items:center;padding:1.3rem 1.2rem}
+.inicio-dia > app-icono{width:44px;height:44px;color:var(--rojo)}
+.inicio-dia h2{margin:0 0 .2rem}
+.btn-grande{min-height:56px;font-size:1.05rem;padding-inline:1.4rem}
+.en-curso{display:flex;align-items:center;gap:.6rem;background:var(--verde-100);color:var(--verde);font-weight:600;padding:.7rem 1rem;border-radius:10px;margin-bottom:1rem}
+.en-curso .punto{width:10px;height:10px;border-radius:50%;background:var(--verde);animation:latir 1.6s ease-in-out infinite}
+@keyframes latir{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.en-curso .punto{animation:none}}
+
+/* Anotar lo que salió */
+.salio-fila{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:.5rem 1rem;align-items:end;padding:.8rem 0;border-bottom:1px solid #EFEEF3}
+
+/* Remanentes y días */
+.rem-fila{display:flex;justify-content:space-between;gap:.8rem;align-items:center;flex-wrap:wrap;padding:.75rem 0;border-bottom:1px solid #EFEEF3}
+.dia-fila{display:grid;grid-template-columns:110px 120px 1fr auto;gap:.8rem;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #EFEEF3;padding:.8rem .3rem;cursor:pointer;font:inherit;color:inherit}
+.dia-fila:hover{background:var(--beige-200)}
+.dia-fila .nota{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:700px){
+  .inicio-dia{grid-template-columns:1fr}
+  .salio-fila{grid-template-columns:1fr 1fr}
+  .salio-fila > div:first-child{grid-column:1/-1}
+  .dia-fila{grid-template-columns:1fr auto;}
+  .dia-fila .nota{display:none}
+}

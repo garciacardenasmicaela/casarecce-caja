@@ -10,6 +10,7 @@ import {
   Evento,
   EventoVenta,
   Insumo,
+  Jornada,
   PorVencer,
   Producto,
   Receta,
@@ -52,6 +53,7 @@ export const MENSAJES: Record<string, string> = {
   sena_incompleta: 'Completá el nombre del cliente y cuánto deja',
   faltan_dos_medios: 'Escribí cuánto paga con el primer medio',
   no_alcanza: 'No alcanza la mercadería',
+  sin_jornada: 'Primero tocá “Iniciar producción de hoy”',
   clave_incorrecta: 'Clave incorrecta, probá de nuevo',
   demasiados_intentos: 'Demasiados intentos. Esperá 5 minutos y probá de nuevo',
   cuenta_no_habilitada: 'Esta cuenta no está habilitada para usar la caja',
@@ -138,6 +140,7 @@ export class DatosService {
   private readonly _cierres = signal<Cierres>({ dias: {}, anios: {} });
   private readonly _log = signal<readonly Accion[]>([]);
   private readonly _retiros = signal<readonly Retiro[]>([]);
+  private readonly _jornadas = signal<readonly Jornada[]>([]);
   private readonly _config = signal<Configuracion>(CONFIG_VACIA);
   private readonly _primerAnio = signal(new Date().getFullYear());
   /** Ventas hechas sin internet que todavía no llegaron (las maneja ColaService). */
@@ -150,6 +153,10 @@ export class DatosService {
   readonly log = this._log.asReadonly();
   /** Retiros de efectivo de estos días (sin los anulados). */
   readonly retiros = this._retiros.asReadonly();
+  /** Días de producción, el más nuevo primero. */
+  readonly jornadas = this._jornadas.asReadonly();
+  /** La producción de hoy (abierta o terminada), si se inició. */
+  readonly jornadaHoy = computed(() => this._jornadas().find((j) => j.dia === this.hoy()));
   readonly config = this._config.asReadonly();
   /** Vencidos o que vencen en los próximos 2 días. */
   private readonly _porVencer = signal<readonly PorVencer[]>([]);
@@ -263,8 +270,14 @@ export class DatosService {
         cierresAnio,
         log,
         retiros,
+        jornadas,
       ] = await Promise.all([
-        leerTodo<Fila>(sb, 'productos', 'id,nombre,categoria,precio,stock,unidad,imagen_url,dias_vencimiento,en_web', 'nombre'),
+        leerTodo<Fila>(
+          sb,
+          'productos',
+          'id,nombre,categoria,precio,stock,unidad,imagen_url,dias_vencimiento,en_web,por_caja,suelto,remanente',
+          'nombre',
+        ),
         // Ventas de estos días + señas sin cobrar de cualquier fecha
         leerTodo<FilaVenta>(sb, 'ventas', COLUMNAS_VENTA, 'creada', {
           filtrar: (q) => q.or(`creada.gte.${desde},and(saldo.gt.0,saldada.is.null,anulada.is.null)`),
@@ -300,6 +313,7 @@ export class DatosService {
         leerTodo<Fila>(sb, 'retiros', 'id,creada,monto,motivo,rol', 'creada', {
           filtrar: (q) => q.gte('creada', desde).is('anulado', null),
         }),
+        dueno ? leerTodo<Fila>(sb, 'jornadas', 'id,dia,inicio,fin,notas', 'dia', { asc: false, limite: 400 }) : vacio,
       ]);
       if (n !== this.lectura || this.usuario() !== rol) return;
 
@@ -313,6 +327,9 @@ export class DatosService {
         foto: (p['imagen_url'] as string) || undefined,
         diasVence: p['dias_vencimiento'] == null ? undefined : num(p['dias_vencimiento']),
         enWeb: p['en_web'] !== false,
+        porCaja: p['por_caja'] == null ? undefined : num(p['por_caja']),
+        suelto: p['suelto'] === 'plancha' ? 'plancha' : 'unidad',
+        remanente: num(p['remanente']),
       }));
       const insumosNuevos: Insumo[] = insumos.map((i) => ({
         id: String(i['id']),
@@ -391,6 +408,15 @@ export class DatosService {
           user: r['rol'] as Rol,
         })),
       );
+      this._jornadas.set(
+        jornadas.map((j) => ({
+          id: String(j['id']),
+          dia: String(j['dia']),
+          inicio: ms(j['inicio']),
+          fin: j['fin'] ? ms(j['fin']) : undefined,
+          notas: String(j['notas'] ?? ''),
+        })),
+      );
       this._eventos.set(eventos);
       this._primerAnio.set(primera.data ? new Date(primera.data.creada).getFullYear() : new Date().getFullYear());
       await this.leerPorVencer();
@@ -435,6 +461,7 @@ export class DatosService {
     this._recetas.set([]);
     this._log.set([]);
     this._retiros.set([]);
+    this._jornadas.set([]);
     this._cierres.set({ dias: {}, anios: {} });
     this._config.set(CONFIG_VACIA);
     this._porVencer.set([]);

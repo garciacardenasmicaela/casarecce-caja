@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { Receta } from '../../../core/models';
 import { cantTxt, plural } from '../../../core/utils/formatos';
 import { DatosService } from '../../../services/datos.service';
@@ -29,14 +29,34 @@ export class VerReceta {
   protected readonly filas = computed(() =>
     this.receta().ing.map(([id, q]) => {
       const i = this.datos.ins(id);
-      const prep = !!this.datos.recetaDeInsumo(id);
+      const rp = this.datos.recetaDeInsumo(id);
       return {
-        nombre: (i?.nombre ?? '—') + (prep ? ' (preparación propia)' : ''),
+        id,
+        nombre: i?.nombre ?? '—',
+        prep: !!rp,
         cant: cantTxt(q, i?.unidad ?? 'u'),
         costo: q * this.datos.costoInsumo(id),
+        // Lo que lleva esa cantidad de masa / relleno (proporcional a su receta)
+        detalle: rp
+          ? rp.ing.map(([iid, c]) => {
+              const x = this.datos.ins(iid);
+              const cant = (c * q) / rp.rinde;
+              return { nombre: x?.nombre ?? '—', cant: cantTxt(cant, x?.unidad ?? 'u'), costo: cant * this.datos.costoInsumo(iid) };
+            })
+          : [],
       };
     }),
   );
+  /** Las preparaciones (masa, relleno…) que tienen el detalle abierto. */
+  protected readonly abiertos = signal<ReadonlySet<string>>(new Set());
+  protected alternar(id: string): void {
+    this.abiertos.update((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  }
 
   protected editar(): void {
     this.ui.abrir(FormReceta, { receta: this.receta() }, true);

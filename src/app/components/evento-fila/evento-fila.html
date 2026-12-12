@@ -47,7 +47,12 @@
     <b class="pos num">+ <app-pesos [v]="cobrado(e)" /></b>
   }
   @case ('prod') {
-    <span><span class="et-tipo t-prod">Producción</span> {{ cantProd(e) }} {{ nombre(e) }}</span>
+    <span
+      ><span class="et-tipo t-prod">Producción</span> {{ cantProd(e) }} {{ nombre(e) }}
+      @if (extraProd(e); as x) {
+        <br /><span class="muted">{{ x }}</span>
+      }
+    </span>
     <b class="neg num">− <app-pesos [v]="e.costo" /></b>
   }
   @case ('compra') {

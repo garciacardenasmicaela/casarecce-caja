@@ -54,6 +54,12 @@ export class FormReceta implements OnInit {
       validators: [numero({ min: 0, entero: true, mensaje: 'Poné el precio en pesos enteros' })],
     }),
     ing: new FormArray<FilaIngrediente>([], { validators: ingredientesValidos }),
+    /** Cómo se cuenta lo que sobra suelto de la máquina, y cuánto lleva una caja. */
+    suelto: new FormControl<'unidad' | 'plancha'>('unidad', { nonNullable: true }),
+    porCaja: new FormControl('', {
+      nonNullable: true,
+      validators: [numero({ min: 1, entero: true, mensaje: 'Poné un número entero (ej: 18)' })],
+    }),
   });
 
   /** Los valores del formulario como signal, para calcular el costo en vivo. */
@@ -71,6 +77,8 @@ export class FormReceta implements OnInit {
         rinde: String(r.rinde),
         precio: p?.precio ? String(p.precio) : '',
         unidad: p?.unidad ?? '',
+        suelto: p?.suelto ?? 'unidad',
+        porCaja: p?.porCaja ? String(p.porCaja) : '',
       });
     }
     if (r) for (const [i, q] of r.ing) this.agregarIngrediente(i, String(q));
@@ -80,6 +88,9 @@ export class FormReceta implements OnInit {
   protected readonly esPrep = computed(() => this.valor().tipo === 'preparacion');
   /** La mercadería que se puede usar (una preparación no se usa a sí misma). */
   protected readonly ingredientes = computed(() => this.datos.insumos().filter((i) => !this.receta()?.ins || i.id !== this.receta()!.ins));
+  /** Separadas: lo que es producción propia (masas, rellenos…) y la mercadería comprada. */
+  protected readonly propias = computed(() => this.ingredientes().filter((i) => this.datos.recetaDeInsumo(i.id)));
+  protected readonly compradas = computed(() => this.ingredientes().filter((i) => !this.datos.recetaDeInsumo(i.id)));
 
   protected readonly costoTanda = computed(() =>
     (this.valor().ing ?? []).reduce((s, x) => s + (num(x?.cantidad) || 0) * (x?.insumo ? this.datos.costoInsumo(x.insumo) : 0), 0),
@@ -90,7 +101,10 @@ export class FormReceta implements OnInit {
   });
   protected readonly ganancia = computed(() => (num(this.valor().precio) || 0) - this.costoUnidad());
 
-  protected agregarIngrediente(insumo = this.ingredientes()[0]?.id ?? '', cantidad = ''): void {
+  protected agregarIngrediente(
+    insumo = (this.esPrep() ? this.compradas() : this.propias())[0]?.id ?? this.ingredientes()[0]?.id ?? '',
+    cantidad = '',
+  ): void {
     this.f.controls.ing.push(
       new FormGroup({
         insumo: new FormControl(insumo, { nonNullable: true }),
@@ -128,6 +142,19 @@ export class FormReceta implements OnInit {
     };
     const aviso =
       !prep && !p.precio ? 'Receta guardada. Ponele precio para venderlo (mientras tanto no aparece en la web)' : 'Receta guardada';
-    this.ui.intentar(() => this.datos.ejecutar('guardar_receta', { p }), aviso);
+    this.ui.intentar(async () => {
+      const id = await this.datos.ejecutar<string>('guardar_receta', { p }, prep);
+      if (prep) return;
+      // Cómo se arma una caja con lo que sobra de la máquina
+      const prod = r?.prod ?? this.datos.receta(id)?.prod;
+      if (!prod) await this.datos.cargar();
+      const pid = prod ?? this.datos.receta(id)?.prod;
+      if (pid)
+        await this.datos.ejecutar('config_remanente', {
+          p_producto: pid,
+          p_por_caja: num(v.porCaja) || null,
+          p_suelto: v.suelto,
+        });
+    }, aviso);
   }
 }

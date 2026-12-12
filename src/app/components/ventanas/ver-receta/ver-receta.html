@@ -11,12 +11,40 @@
     </tr>
   </thead>
   <tbody>
-    @for (f of filas(); track f.nombre) {
+    @for (f of filas(); track f.id) {
       <tr>
-        <td>{{ f.nombre }}</td>
+        <td>
+          {{ f.nombre }}
+          @if (f.prep) {
+            <br /><button
+              type="button"
+              class="link-btn"
+              style="padding: 0"
+              [attr.aria-expanded]="abiertos().has(f.id)"
+              (click)="alternar(f.id)"
+            >
+              {{ abiertos().has(f.id) ? 'Ocultar detalle' : 'Ver detalle' }}
+            </button>
+          }
+        </td>
         <td class="d num">{{ f.cant }}</td>
         <td class="d num"><app-pesos [v]="f.costo" /></td>
       </tr>
+      @if (abiertos().has(f.id)) {
+        @for (d of f.detalle; track $index) {
+          <tr class="detalle-prep">
+            <td style="padding-left: 1.6rem">
+              <small class="muted">↳ {{ d.nombre }}</small>
+            </td>
+            <td class="d num">
+              <small class="muted">{{ d.cant }}</small>
+            </td>
+            <td class="d num">
+              <small class="muted"><app-pesos [v]="d.costo" /></small>
+            </td>
+          </tr>
+        }
+      }
     }
     <tr>
       <td><b>Total de la tanda</b></td>

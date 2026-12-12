@@ -58,6 +58,9 @@ select producto_id as pid from recetas where id = :'rid' \gset
 update productos set dias_vencimiento = 2 where id = :'pid';
 select pruebas.ok('compra', (registrar_compra(:'iid', 10, 15000) ->> 'ok')::boolean);
 select pruebas.ok('compra suma stock', (select stock from insumos where id = :'iid') = 20);
+select pruebas.ok('sin iniciar el día no se produce', registrar_produccion(jsonb_build_array(jsonb_build_object('receta_id', :'rid', 'unidades', 1))) ->> 'motivo' = 'sin_jornada');
+select iniciar_produccion() ->> 'ok' as ini \gset
+select pruebas.ok('iniciar producción', :'ini'::boolean and jornada_abierta() is not null);
 select pruebas.ok('producción', (registrar_produccion(jsonb_build_array(jsonb_build_object('receta_id', :'rid', 'unidades', 12))) ->> 'unidades')::int = 12);
 select pruebas.ok('producción gasta harina', (select stock from insumos where id = :'iid') = 18);
 select pruebas.ok('producción que no alcanza', registrar_produccion(jsonb_build_array(jsonb_build_object('receta_id', :'rid', 'unidades', 5000))) ->> 'motivo' = 'no_alcanza');
@@ -88,6 +91,30 @@ select registrar_produccion(jsonb_build_array(jsonb_build_object('receta_id', :'
 select pruebas.ok('producir masa suma stock', (:'rm'::jsonb ->> 'ok')::boolean
   and (select stock from insumos where id = :'masa') = 1.5 and (select costo from insumos where id = :'masa') > 0);
 select pruebas.ok('productos solo por unidad entera', registrar_produccion(jsonb_build_array(jsonb_build_object('receta_id', :'rrav', 'unidades', 1.5))) ->> 'motivo' = 'datos_invalidos');
+
+-- Lo que dio la máquina y el remanente
+select config_remanente(:'prav', 2, 'plancha') as cr \gset
+select stock as rav_antes from productos where id = :'prav' \gset
+select registrar_produccion(jsonb_build_array(jsonb_build_object('receta_id', :'rrav', 'unidades', 10, 'real', 9, 'remanente', 1))) as rmaq \gset
+select pruebas.ok('entra lo que dio la máquina', (select stock from productos where id = :'prav') = :rav_antes + 9);
+select pruebas.ok('se guarda lo esperado', exists (select 1 from producciones where producto_id = :'prav' and esperado = 10 and unidades = 9 and remanente = 1));
+select pruebas.ok('remanente guardado', (select remanente from productos where id = :'prav') = 1);
+select pruebas.ok('no arma caja sin remanente suficiente', armar_cajas(:'prav', 1) ->> 'motivo' = 'no_alcanza');
+select registrar_produccion(jsonb_build_array(jsonb_build_object('receta_id', :'rrav', 'unidades', 1, 'real', 0, 'remanente', 1))) as rmaq2 \gset
+select armar_cajas(:'prav', 1) ->> 'ok' as armo \gset
+select pruebas.ok('arma una caja con 2 planchas', :'armo'::boolean
+  and (select remanente from productos where id = :'prav') = 0 and (select stock from productos where id = :'prav') = :rav_antes + 10);
+select pruebas.ok('se anota la mercadería usada', (select count(*) from jornada_consumos) > 0);
+select registrar_imprevisto(:'masa', 0.1, 'Se tiró masa') ->> 'ok' as imp \gset
+select pruebas.ok('el imprevisto queda en la jornada', :'imp'::boolean
+  and exists (select 1 from imprevistos where jornada_id is not null));
+select terminar_produccion('Todo bien') ->> 'ok' as fin \gset
+select pruebas.ok('terminar producción', :'fin'::boolean and jornada_abierta() is null);
+select pruebas.ok('resumen del día', (select jsonb_array_length(resumen_jornada(id) -> 'producido') from jornadas limit 1) > 0);
+select pruebas.ok('terminada, no se produce', registrar_produccion(jsonb_build_array(jsonb_build_object('receta_id', :'rid', 'unidades', 1))) ->> 'motivo' = 'sin_jornada');
+select iniciar_produccion() ->> 'ok' as reab \gset
+select pruebas.ok('se puede reabrir', :'reab'::boolean and (select count(*) from jornadas) = 1);
+select pruebas.ok('nadie escribe jornadas a mano', pruebas.falla($q$ insert into jornadas (dia) values ('2020-01-01') $q$));
 
 select pruebas.ok('baja', (dar_baja(:'pid', 1, 'Se rompió') ->> 'ok')::boolean);
 select pruebas.ok('dueño lee auditoría', (select count(*) from auditoria) > 0);
@@ -154,6 +181,8 @@ select pruebas.ok('cajero no ve WhatsApp', pruebas.falla($q$ select whatsapp_con
 select pruebas.ok('cajero no hace respaldo', pruebas.falla($q$ select hacer_respaldo() $q$));
 select pruebas.ok('nadie lee la tabla de WhatsApp', pruebas.falla($q$ select * from caja_whatsapp $q$));
 select pruebas.ok('cajero no lee auditoría', (select count(*) from auditoria) = 0);
+select pruebas.ok('cajero no ve las jornadas', (select count(*) from jornadas) = 0);
+select pruebas.ok('cajero no inicia producción', pruebas.falla($q$ select iniciar_produccion() $q$));
 select pruebas.ok('cajero ve por vencer', por_vencer(5) is not null);
 select pruebas.ok('no se vende un producto sin precio', registrar_venta(jsonb_build_object('items', jsonb_build_array(jsonb_build_object('producto_id', :'prav', 'cantidad', 1)), 'medio', 'efectivo')) ->> 'motivo' = 'sin_precio');
 

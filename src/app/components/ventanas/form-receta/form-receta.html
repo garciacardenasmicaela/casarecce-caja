@@ -62,17 +62,42 @@
         <small class="muted">Si todavía no tiene precio, dejalo vacío: no se vende ni aparece en la web hasta que se lo pongas.</small>
         <app-error-campo id="err-precio" [control]="f.controls.precio" />
       </label>
+      <label class="campo"
+        >Lo que sobra suelto de la máquina se cuenta en
+        <select class="in" formControlName="suelto">
+          <option value="unidad">Unidades (ej: sorrentinos)</option>
+          <option value="plancha">Planchas (ej: ravioles)</option>
+        </select>
+      </label>
+      <label class="campo"
+        >¿Cuántas {{ f.controls.suelto.value === 'plancha' ? 'planchas' : 'unidades' }} lleva una caja?
+        <input class="in num" formControlName="porCaja" inputmode="numeric" placeholder="Ej: 18" aria-describedby="err-porcaja" />
+        <small class="muted">Para armar cajas con lo que sobra. Si no sabés, dejalo vacío.</small>
+        <app-error-campo id="err-porcaja" [control]="f.controls.porCaja" />
+      </label>
     }
   </div>
 
-  <h3 style="margin: 1.1rem 0 0.5rem">¿Qué lleva una tanda?</h3>
+  <h3 style="margin: 1.1rem 0 0.2rem">¿Qué lleva una tanda?</h3>
+  @if (!esPrep()) {
+    <p class="muted" style="margin-bottom: 0.5rem">Elegí la masa y el relleno de producción propia, con cuánto lleva de cada uno.</p>
+  }
   <div formArrayName="ing">
     @for (fila of f.controls.ing.controls; track fila; let k = $index) {
       <div class="ing-fila" [formGroupName]="k">
         <select class="in" formControlName="insumo" [attr.aria-label]="'Ingrediente ' + (k + 1)">
-          @for (x of ingredientes(); track x.id) {
-            <option [value]="x.id">{{ x.nombre }}</option>
+          @if (propias().length) {
+            <optgroup label="Producción propia (masas, rellenos…)">
+              @for (x of propias(); track x.id) {
+                <option [value]="x.id">{{ x.nombre }}</option>
+              }
+            </optgroup>
           }
+          <optgroup label="Mercadería">
+            @for (x of compradas(); track x.id) {
+              <option [value]="x.id">{{ x.nombre }}</option>
+            }
+          </optgroup>
         </select>
         <input
           class="in num"
