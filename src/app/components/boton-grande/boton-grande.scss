@@ -7,3 +7,8 @@
 :host(.rojo){background:var(--rojo);border-color:var(--rojo);color:#fff}
 :host(.rojo) small{color:rgba(255,255,255,.85)}
 :host(:hover){transform:translateY(-1px)}
+
+/* Copia para el ancho del contenido (con el menú lateral abierto queda menos lugar que el de la pantalla) */
+@container contenido (max-width: 640px) {
+  :host{min-height:92px}
+}

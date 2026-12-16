@@ -13,3 +13,10 @@
   .tuto summary small{margin-left:0;width:100%;padding-left:2rem}
   .tuto ol{padding:1rem}
 }
+
+/* Copia para el ancho del contenido (con el menú lateral abierto queda menos lugar que el de la pantalla) */
+@container contenido (max-width: 640px) {
+  .tuto summary{padding:.8rem 1rem;flex-wrap:wrap}
+  .tuto summary small{margin-left:0;width:100%;padding-left:2rem}
+  .tuto ol{padding:1rem}
+}

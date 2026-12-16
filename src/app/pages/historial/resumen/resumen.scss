@@ -23,3 +23,11 @@
 .comparacion{display:flex;align-items:center;gap:.6rem;font-size:1.2rem;font-weight:600;margin:0 0 1rem;padding:.8rem 1.1rem;border-radius:12px;background:#fff;border:1px solid #E8E7EE}
 .comparacion.sube{color:var(--verde);border-left:4px solid var(--verde)}
 .comparacion.baja{color:var(--rojo-700);border-left:4px solid var(--rojo)}
+
+/* Copia para el ancho del contenido (con el menú lateral abierto queda menos lugar que el de la pantalla) */
+@container contenido (max-width: 780px) {
+  .grid-h{grid-template-columns:minmax(0,1fr)}
+}
+@container contenido (max-width: 780px) {
+  .grid-h{grid-template-columns:minmax(0,1fr)}
+}

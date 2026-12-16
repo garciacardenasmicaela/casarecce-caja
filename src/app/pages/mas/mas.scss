@@ -7,3 +7,8 @@
 .pasos-wa{margin-bottom:.8rem}
 .pasos-wa summary{cursor:pointer;font-weight:600}
 .pasos-wa ol{margin:.5rem 0 .3rem 1.2rem;display:grid;gap:.3rem}
+
+/* Copia para el ancho del contenido (con el menú lateral abierto queda menos lugar que el de la pantalla) */
+@container contenido (max-width: 640px) {
+  .log-fila{grid-template-columns:minmax(0,1fr);gap:.1rem}
+}

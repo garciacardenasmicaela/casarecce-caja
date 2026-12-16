@@ -23,3 +23,8 @@ label.campo{font-weight:500;font-size:.95rem}
 .check{display:flex;align-items:center;gap:.6rem;font-weight:500;flex-wrap:wrap}
 .check input{width:22px;height:22px;accent-color:var(--rojo)}
 .check small{flex-basis:100%;color:var(--ink-soft);font-weight:400}
+
+/* Copia para el ancho del contenido (con el menú lateral abierto queda menos lugar que el de la pantalla) */
+@container contenido (max-width: 640px) {
+  .form-grid{grid-template-columns:1fr}
+}

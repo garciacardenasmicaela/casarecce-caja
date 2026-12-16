@@ -25,3 +25,12 @@
   .item{grid-template-columns:1fr}
   .item .acciones{justify-content:flex-start}
 }
+
+/* Copia para el ancho del contenido (con el menú lateral abierto queda menos lugar que el de la pantalla) */
+@container contenido (max-width: 640px) {
+  .card{padding:1rem}
+}
+@container contenido (max-width: 640px) {
+  .item{grid-template-columns:1fr}
+  .item .acciones{justify-content:flex-start}
+}

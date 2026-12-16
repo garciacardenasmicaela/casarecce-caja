@@ -67,3 +67,21 @@
 @media (max-width:700px){
   .plan-card{position:static}
 }
+
+/* Copia para el ancho del contenido (con el menú lateral abierto queda menos lugar que el de la pantalla) */
+@container contenido (max-width: 640px) {
+  .prod-fila{min-width:0}
+}
+@container contenido (max-width: 640px) {
+  .prod-fila{grid-template-columns:1fr}
+}
+@container contenido (max-width: 640px) {
+  .inicio-dia{grid-template-columns:1fr}
+  .salio-fila{grid-template-columns:1fr 1fr}
+  .salio-fila > div:first-child{grid-column:1/-1}
+  .dia-fila{grid-template-columns:1fr auto;}
+  .dia-fila .nota{display:none}
+}
+@container contenido (max-width: 640px) {
+  .plan-card{position:static}
+}

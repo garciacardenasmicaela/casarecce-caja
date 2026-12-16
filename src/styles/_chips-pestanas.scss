@@ -19,3 +19,14 @@
   .pestanas button{flex:1 1 auto;text-align:center}
   .chips{flex-wrap:wrap}
 }
+
+/* Copia para el ancho del contenido (con el menú lateral abierto queda menos lugar que el de la pantalla) */
+@container contenido (max-width: 780px) {
+  .pestanas{max-width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  .pestanas button{flex:none}
+}
+@container contenido (max-width: 640px) {
+  .pestanas{flex-wrap:wrap;overflow:visible}
+  .pestanas button{flex:1 1 auto;text-align:center}
+  .chips{flex-wrap:wrap}
+}

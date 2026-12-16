@@ -5,3 +5,8 @@
   .dia-cab{flex-direction:column;gap:.2rem}
 }
 .filtros{display:flex;gap:1.6rem 2.2rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:1rem}
+
+/* Copia para el ancho del contenido (con el menú lateral abierto queda menos lugar que el de la pantalla) */
+@container contenido (max-width: 640px) {
+  .dia-cab{flex-direction:column;gap:.2rem}
+}

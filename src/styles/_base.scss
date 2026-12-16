@@ -37,7 +37,7 @@ img, svg{max-width:100%}
   .titulo-pag{flex-wrap:wrap;gap:.6rem}
   .titulo-pag h1{font-size:1.6rem}
   .grid2{gap:.8rem}
-  .muted{overflow-wrap:anywhere}
+  .muted{overflow-wrap:break-word}
   table{display:block;overflow-x:auto;max-width:100%}
 }
 @media (max-width:1000px){
@@ -50,5 +50,23 @@ img, svg{max-width:100%}
   *{transition:none!important}
 }
 @media (max-width:600px){
+  .main, .contenido{padding-bottom:110px}
+}
+
+/* Copia para el ancho del contenido (con el menú lateral abierto queda menos lugar que el de la pantalla) */
+@container contenido (max-width: 640px) {
+  .titulo-pag{flex-wrap:wrap;gap:.6rem}
+  .titulo-pag h1{font-size:1.6rem}
+  .grid2{gap:.8rem}
+  .muted{overflow-wrap:break-word}
+  table{display:block;overflow-x:auto;max-width:100%}
+}
+@container contenido (max-width: 860px) {
+  .grid2{grid-template-columns:1fr}
+}
+@container contenido (max-width: 640px) {
+  body{font-size:1.05rem}
+}
+@container contenido (max-width: 540px) {
   .main, .contenido{padding-bottom:110px}
 }

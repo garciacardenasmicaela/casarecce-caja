@@ -19,3 +19,9 @@
   .paso-c{flex-wrap:wrap}
   .paso-c .btn{flex:1 1 100%}
 }
+
+/* Copia para el ancho del contenido (con el menú lateral abierto queda menos lugar que el de la pantalla) */
+@container contenido (max-width: 640px) {
+  .paso-c{flex-wrap:wrap}
+  .paso-c .btn{flex:1 1 100%}
+}

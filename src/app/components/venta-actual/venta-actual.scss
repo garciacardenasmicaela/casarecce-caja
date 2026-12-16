@@ -45,3 +45,14 @@
 @media (max-width:700px){
   .total b{font-size:2rem}
 }
+
+/* Copia para el ancho del contenido (con el menú lateral abierto queda menos lugar que el de la pantalla) */
+@container contenido (max-width: 640px) {
+  :host{padding:1rem}
+}
+@container contenido (max-width: 860px) {
+  :host{position:static}
+}
+@container contenido (max-width: 640px) {
+  .total b{font-size:2rem}
+}

@@ -46,6 +46,6 @@
   .side .logo, .side .side-pie, .side .logo-text{display:none!important}
   #nav{display:flex;gap:0;margin:0;width:100%;justify-content:space-around}
   #nav button{flex:1 1 0;min-width:0;min-height:56px;flex-direction:column;justify-content:center;gap:2px;padding:4px 0;font-size:.72rem;font-weight:600;text-align:center}
-  #nav button span{display:inline!important;overflow-wrap:anywhere;line-height:1.1}
+  #nav button span{display:inline!important;white-space:nowrap;font-size:.66rem;letter-spacing:-.01em;line-height:1.1}
   #nav button::before{display:none}
 }

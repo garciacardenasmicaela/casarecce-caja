@@ -105,7 +105,30 @@
     min-width: 0;
   }
   .receta h3 {
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+  }
+  .recetas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Copia para el ancho del contenido (con el menú lateral abierto queda menos lugar que el de la pantalla) */
+@container contenido (max-width: 640px) {
+  .seccion {
+    padding: 1rem 0.8rem;
+  }
+  .seccion-cab {
+    grid-template-columns: auto 1fr;
+  }
+  .seccion-cab .btn {
+    grid-column: 1 / -1;
+  }
+  .receta,
+  .receta .fila {
+    min-width: 0;
+  }
+  .receta h3 {
+    overflow-wrap: break-word;
   }
   .recetas {
     grid-template-columns: minmax(0, 1fr);

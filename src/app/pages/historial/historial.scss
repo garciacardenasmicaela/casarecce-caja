@@ -140,3 +140,11 @@
   font-size: 0.82rem;
   font-weight: 600;
 }
+
+/* Copia para el ancho del contenido (con el menú lateral abierto queda menos lugar que el de la pantalla) */
+@container contenido (max-width: 640px) {
+  .hbarra {
+    position: static;
+    padding: 0.6rem;
+  }
+}

@@ -73,3 +73,13 @@
 .form-grid {
   align-items: start;
 }
+
+/* Copia para el ancho del contenido (con el menú lateral abierto queda menos lugar que el de la pantalla) */
+@container contenido (max-width: 640px) {
+  .aviso-card{flex-wrap:wrap}
+  .aviso-card>div{min-width:0;flex:1 1 180px}
+  .aviso-card .btn{flex:1 1 100%}
+}
+@container contenido (max-width: 540px) {
+  #nav svg.i{width:1.4em;height:1.4em}
+}

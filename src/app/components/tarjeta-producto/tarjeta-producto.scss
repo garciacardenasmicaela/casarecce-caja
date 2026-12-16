@@ -42,3 +42,29 @@
   :host .pm{grid-column:-2;grid-row:1 / span 2;margin:0;width:auto}
   :host .pm-b{width:40px;height:40px}
 }
+
+/* Copia para el ancho del contenido (con el menú lateral abierto queda menos lugar que el de la pantalla) */
+@container contenido (max-width: 640px) {
+  :host{min-height:120px;padding:.8rem}
+  :host .nom{font-size:1rem}
+  :host .pre{font-size:1.25rem}
+}
+@container contenido (max-width: 640px) {
+  :host .pm-b{width:40px;height:40px}
+}
+@container contenido (max-width: 540px) {
+  :host .pm{gap:.3rem}
+  :host .pm-b{width:36px;height:36px;font-size:1.2rem}
+  :host .pm b{font-size:1.05rem;min-width:1.6ch}
+}
+@container contenido (max-width: 400px) {
+  :host{min-height:0;padding:.7rem;column-gap:.8rem;row-gap:.15rem;align-items:center;grid-template-columns:minmax(0,1fr) auto}
+  :host(:has(.foto)){grid-template-columns:64px minmax(0,1fr) auto}
+  :host .foto{grid-column:1;grid-row:1 / span 2;width:64px;height:64px;margin:0}
+  :host .nom{grid-column:-3;grid-row:1;padding-right:0;align-self:end}
+  :host .precio{grid-column:-3;grid-row:2;align-self:start}
+  :host .precio br{display:none}
+  :host .precio .st{margin-left:.5rem}
+  :host .pm{grid-column:-2;grid-row:1 / span 2;margin:0;width:auto}
+  :host .pm-b{width:40px;height:40px}
+}

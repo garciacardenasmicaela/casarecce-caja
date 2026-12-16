@@ -25,3 +25,13 @@ li.anulada b.num{text-decoration:line-through}
 .t-cobro{background:#DDEBFF;color:#1D4ED8}
 .eventos .fila-x{grid-column:1/-1;justify-self:end}
 .et-tipo.t-web{background:#E4F1E8;color:#1E6B3A}
+
+/* Copia para el ancho del contenido (con el menú lateral abierto queda menos lugar que el de la pantalla) */
+@container contenido (max-width: 640px) {
+  .eventos li[data-t]{grid-template-columns:48px minmax(0,1fr)}
+  .eventos li[data-t] b.num{grid-column:2}
+}
+@container contenido (max-width: 640px) {
+  .eventos li[data-t]{grid-template-columns:44px minmax(0,1fr)}
+  .eventos li[data-t] .num{grid-column:1 / -1;justify-self:start}
+}

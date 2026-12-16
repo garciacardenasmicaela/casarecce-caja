@@ -18,3 +18,14 @@
   .ph-t span{text-align:left}
 }
 .ph .gu{font-weight:700}
+
+/* Copia para el ancho del contenido (con el menú lateral abierto queda menos lugar que el de la pantalla) */
+@container contenido (max-width: 640px) {
+  .ph-d{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container contenido (max-width: 640px) {
+  .ph-t{flex-direction:column;gap:.2rem}
+}
+@container contenido (max-width: 640px) {
+  .ph-t span{text-align:left}
+}

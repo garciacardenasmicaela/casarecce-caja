@@ -3,3 +3,8 @@
   .inicio-botones{grid-template-columns:1fr}
 }
 .inicio-botones{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-bottom:1.4rem}
+
+/* Copia para el ancho del contenido (con el menú lateral abierto queda menos lugar que el de la pantalla) */
+@container contenido (max-width: 640px) {
+  .inicio-botones{grid-template-columns:1fr}
+}

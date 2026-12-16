@@ -18,3 +18,21 @@
 @media (max-width:600px){
   .ir-venta{bottom:calc(84px + env(safe-area-inset-bottom))}
 }
+
+/* Copia para el ancho del contenido (con el menú lateral abierto queda menos lugar que el de la pantalla) */
+@container contenido (max-width: 780px) {
+  .prods{grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr))}
+}
+@container contenido (max-width: 640px) {
+  .prods{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+}
+@container contenido (max-width: 400px) {
+  .prods{grid-template-columns:minmax(0,1fr);gap:.5rem}
+}
+@container contenido (max-width: 860px) {
+  .ir-venta{display:flex;position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:15;width:min(560px,calc(100vw - 24px));align-items:center;justify-content:space-between;gap:1rem;padding:.9rem 1.2rem;border:0;border-radius:14px;background:var(--rojo);color:#fff;font-size:1.05rem;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
+  .ir-venta b{font-size:1.25rem}
+}
+@container contenido (max-width: 540px) {
+  .ir-venta{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
