@@ -26,8 +26,11 @@
 
 /* Copia para el ancho del contenido (con el menú lateral abierto queda menos lugar que el de la pantalla) */
 @container contenido (max-width: 780px) {
+  .kpis3{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+  .kpis3 .kpi b{font-size:1.6rem}
+}
+@container contenido (max-width: 540px) {
   .kpis3{grid-template-columns:1fr}
-  .mini-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @container contenido (max-width: 400px) {
   .mini-kpis{grid-template-columns:minmax(0,1fr)}

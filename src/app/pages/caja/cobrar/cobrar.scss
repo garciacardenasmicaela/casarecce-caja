@@ -1,8 +1,5 @@
 /* Estilos propios de este componente (Angular los encapsula: no afectan a otras pantallas). */
-.prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:.9rem}
-@media (max-width:900px){
-  .prods{grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr))}
-}
+.prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:.9rem}
 @media (max-width:700px){
   .prods{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
 }
@@ -20,9 +17,6 @@
 }
 
 /* Copia para el ancho del contenido (con el menú lateral abierto queda menos lugar que el de la pantalla) */
-@container contenido (max-width: 780px) {
-  .prods{grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr))}
-}
 @container contenido (max-width: 640px) {
   .prods{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
 }
