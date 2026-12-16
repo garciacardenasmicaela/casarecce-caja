@@ -10,7 +10,8 @@
     "e2e": "playwright test",
     "lint": "eslint \"src/**/*.{ts,html}\" \"test/**/*.ts\" \"e2e/**/*.ts\"",
     "format": "prettier --write \"src/**/*.{ts,html}\" \"test/**/*.ts\" \"e2e/**/*.ts\"",
-    "format:check": "prettier --check \"src/**/*.{ts,html}\" \"test/**/*.ts\" \"e2e/**/*.ts\""
+    "format:check": "prettier --check \"src/**/*.{ts,html}\" \"test/**/*.ts\" \"e2e/**/*.ts\"",
+    "prebuild": "node scripts/crear-environment.mjs"
   },
   "dependencies": {
     "@angular/common": "^20.0.0",
