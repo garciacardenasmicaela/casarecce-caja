@@ -23,6 +23,8 @@ export interface VentaEnCurso {
   cliente: string;
   abona: number | null;
   web: boolean; // venta hecha por la web (WhatsApp)
+  /** El pedido de la web que se está cobrando (su stock ya estaba reservado). */
+  pedidoId?: string | null;
   pinDueno: string | null; // clave del dueño si autorizó un descuento (la vuelve a verificar la base)
 }
 
@@ -51,6 +53,7 @@ export const ventaNueva = (): VentaEnCurso => ({
   cliente: '',
   abona: null,
   web: false,
+  pedidoId: null,
   pinDueno: null,
 });
 

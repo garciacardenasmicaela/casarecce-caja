@@ -21,7 +21,10 @@ const TUTORIALES: Record<Pestana, [string, PasoTutorial[]]> = {
       ['2 · Revisá la venta', 'A la derecha ves lo que lleva. Con − y + cambiás la cantidad. “Empezar de nuevo” borra todo.'],
       ['3 · ¿Cómo paga?', 'Efectivo, transferencia y Mercado Pago valen lo mismo. Con tarjeta se suma el 10%.'],
       ['Si paga en efectivo', 'Escribí con cuánto paga o tocá el billete: el sistema muestra el VUELTO en grande.'],
-      ['Venta por la web', 'Si el pedido llegó por WhatsApp, tocá “Hecha por la web (WhatsApp)” antes de cobrar.'],
+      [
+        'Pedidos de la web',
+        'Si es un pedido de la web, tocá “Es un pedido de la web” y elegí cuál: se carga lo que pidió y se usa el stock que tenía reservado.',
+      ],
       ['COBRAR', 'Tocá el botón rojo grande. Después podés imprimir el ticket o mandarlo por WhatsApp.'],
       ['Otras formas de cobrar', 'Pagar con dos medios, dejar seña o descuento (lo decide el dueño).'],
       ['Más opciones', 'Abajo de los productos: anular la última venta, pantalla completa y fondo inicial.'],

@@ -24,6 +24,18 @@ export interface Producto {
   remanente: number;
 }
 
+/** Un pedido de la web que todavía no se retiró (su stock está reservado). */
+export interface PedidoWeb {
+  id: string;
+  numero: string;
+  nombre: string;
+  total: number;
+  t: number;
+  reservado: boolean;
+  items: { nombre: string; cantidad: number }[];
+  reserva: { producto_id: string; cantidad: number }[];
+}
+
 /** Un día de producción: se inicia, se fabrica y se termina. */
 export interface Jornada {
   id: string;

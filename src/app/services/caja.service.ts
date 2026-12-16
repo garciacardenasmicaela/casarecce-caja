@@ -88,6 +88,32 @@ export class CajaService {
     }));
   }
 
+  /**
+   * Cobrar un pedido de la web: se carga lo que pidió (lo reservado, más lo que no se pudo reservar).
+   * Al cobrar, la base usa la reserva: el stock no se descuenta dos veces.
+   */
+  elegirPedido(id: string | null): void {
+    const ped = id ? this.datos.pedidosWeb().find((x) => x.id === id) : undefined;
+    if (!ped) {
+      this.cambiar({ pedidoId: null });
+      return;
+    }
+    const cant = new Map<string, number>();
+    for (const r of ped.reserva) cant.set(r.producto_id, (cant.get(r.producto_id) ?? 0) + r.cantidad);
+    // Lo que pidió y no se pudo reservar (o una web vieja que no mandaba el id): se busca por nombre
+    for (const it of ped.items) {
+      const pr = this.datos.productos().find((p) => p.nombre.trim().toLowerCase() === it.nombre.trim().toLowerCase());
+      if (!pr) continue;
+      const reservado = ped.reserva.filter((r) => r.producto_id === pr.id).reduce((s, r) => s + r.cantidad, 0);
+      if (it.cantidad > reservado) cant.set(pr.id, (cant.get(pr.id) ?? 0) + it.cantidad - reservado);
+    }
+    this.cambiar({
+      web: true,
+      pedidoId: ped.id,
+      lineas: [...cant].filter(([, n]) => n > 0).map(([pid, n]) => ({ pid, cant: n })),
+    });
+  }
+
   vaciar(): void {
     this.venta.set(ventaNueva());
   }
@@ -136,6 +162,7 @@ export class CajaService {
       descuento_pct: v.desc,
     };
     if (v.desc && v.pinDueno) p['pin_dueno'] = v.pinDueno;
+    if (v.web && v.pedidoId) p['pedido_id'] = v.pedidoId;
     if (v.mixto) p['mixto'] = { medio2: v.medio2, monto1: v.monto1 };
     else if (v.sena) p['sena'] = { cliente: v.cliente.trim(), abona: v.abona };
     this.enviando.set(true);

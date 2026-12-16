@@ -197,9 +197,36 @@
   }
 
   <div style="margin-top: 1rem">
-    <button type="button" class="chip" [attr.aria-pressed]="v().web" (click)="caja.cambiar({ web: !v().web })">
-      Hecha por la web (WhatsApp)
+    <button type="button" class="chip" [attr.aria-pressed]="v().web" (click)="caja.cambiar({ web: !v().web, pedidoId: null })">
+      Es un pedido de la web
+      @if (datos.pedidosWeb().length) {
+        <span class="n">{{ datos.pedidosWeb().length }} sin retirar</span>
+      }
     </button>
+    @if (v().web) {
+      @if (datos.pedidosWeb().length) {
+        <label class="campo" style="margin-top: 0.6rem"
+          >¿Qué pedido es?
+          <select class="in" (change)="caja.elegirPedido($any($event.target).value || null)">
+            <option value="" [selected]="!v().pedidoId">— Elegí el pedido —</option>
+            @for (p of datos.pedidosWeb(); track p.id) {
+              <option [value]="p.id" [selected]="v().pedidoId === p.id">
+                #{{ p.numero }} · {{ p.nombre }} · {{ fechaPedido(p.t) }} · {{ pesosTxt(p.total) }}
+              </option>
+            }
+          </select>
+          <small class="muted">
+            @if (v().pedidoId) {
+              Se cargó lo que pidió. Su stock ya estaba reservado: no se descuenta dos veces.
+            } @else {
+              Elegilo así se usa lo que tenía reservado. Si no está en la lista, cobralo normal.
+            }
+          </small>
+        </label>
+      } @else {
+        <small class="muted" style="display: block; margin-top: 0.4rem">No hay pedidos de la web sin retirar: se cobra normal.</small>
+      }
+    }
   </div>
   <button type="button" class="btn btn-red btn-xl" style="margin-top: 0.6rem" [disabled]="!caja.puedeCobrar()" (click)="cobrar()">
     @if (caja.enviando()) {

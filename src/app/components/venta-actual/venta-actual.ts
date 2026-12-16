@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { BILLETES, MEDIOS, MedioId, medio } from '../../core/models';
 import { num, pesos } from '../../core/utils/formatos';
-import { horaMinutos } from '../../core/utils/fechas';
+import { diaMes, horaMinutos } from '../../core/utils/fechas';
 import { CajaService } from '../../services/caja.service';
 import { DatosService, mensajeError } from '../../services/datos.service';
 import { SesionService } from '../../services/sesion.service';
@@ -39,6 +39,10 @@ export class VentaActual {
   protected readonly otrosMedios = computed(() => MEDIOS.filter((m) => m.id !== this.v().medio));
   protected readonly pago2 = computed(() => this.c().pagos.find((p) => p.medio === this.v().medio2));
   protected readonly nombreMedio = (id: MedioId) => medio(id).nombre;
+  protected readonly pesosTxt = pesos;
+  protected fechaPedido(t: number): string {
+    return `${diaMes(t)} ${horaMinutos(t)}`;
+  }
   protected readonly recargoMedio = (id: MedioId) => medio(id).recargoPct;
   protected readonly masAbierto = computed(() => this.v().mixto || this.v().sena || !!this.v().desc || this.v().descAbierto);
 

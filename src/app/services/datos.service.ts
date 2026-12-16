@@ -11,6 +11,7 @@ import {
   EventoVenta,
   Insumo,
   Jornada,
+  PedidoWeb,
   PorVencer,
   Producto,
   Receta,
@@ -141,6 +142,7 @@ export class DatosService {
   private readonly _log = signal<readonly Accion[]>([]);
   private readonly _retiros = signal<readonly Retiro[]>([]);
   private readonly _jornadas = signal<readonly Jornada[]>([]);
+  private readonly _pedidosWeb = signal<readonly PedidoWeb[]>([]);
   private readonly _config = signal<Configuracion>(CONFIG_VACIA);
   private readonly _primerAnio = signal(new Date().getFullYear());
   /** Ventas hechas sin internet que todavía no llegaron (las maneja ColaService). */
@@ -153,6 +155,8 @@ export class DatosService {
   readonly log = this._log.asReadonly();
   /** Retiros de efectivo de estos días (sin los anulados). */
   readonly retiros = this._retiros.asReadonly();
+  /** Pedidos de la web sin retirar, el más nuevo primero. */
+  readonly pedidosWeb = this._pedidosWeb.asReadonly();
   /** Días de producción, el más nuevo primero. */
   readonly jornadas = this._jornadas.asReadonly();
   /** La producción de hoy (abierta o terminada), si se inició. */
@@ -271,6 +275,7 @@ export class DatosService {
         log,
         retiros,
         jornadas,
+        pedidos,
       ] = await Promise.all([
         leerTodo<Fila>(
           sb,
@@ -314,6 +319,12 @@ export class DatosService {
           filtrar: (q) => q.gte('creada', desde).is('anulado', null),
         }),
         dueno ? leerTodo<Fila>(sb, 'jornadas', 'id,dia,inicio,fin,notas', 'dia', { asc: false, limite: 400 }) : vacio,
+        // Pedidos de la web sin retirar (de las últimas 2 semanas)
+        leerTodo<Fila>(sb, 'pedidos', 'id,numero,nombre,total,items,reserva,reservado,created_at', 'created_at', {
+          asc: false,
+          limite: 200,
+          filtrar: (q) => q.in('estado', ['nuevo', 'confirmado']).gte('created_at', sumaDias(new Date(), -14).toISOString()),
+        }).catch(() => [] as Fila[]),
       ]);
       if (n !== this.lectura || this.usuario() !== rol) return;
 
@@ -417,6 +428,24 @@ export class DatosService {
           notas: String(j['notas'] ?? ''),
         })),
       );
+      this._pedidosWeb.set(
+        pedidos.map((x) => ({
+          id: String(x['id']),
+          numero: String(x['numero'] ?? ''),
+          nombre: String(x['nombre'] ?? ''),
+          total: num(x['total']),
+          t: ms(x['created_at']),
+          reservado: !!x['reservado'],
+          items: ((x['items'] as { nombre?: string; cantidad?: number }[]) ?? []).map((i) => ({
+            nombre: String(i.nombre ?? ''),
+            cantidad: num(i.cantidad),
+          })),
+          reserva: ((x['reserva'] as { producto_id: string; cantidad: number }[]) ?? []).map((r) => ({
+            producto_id: String(r.producto_id),
+            cantidad: num(r.cantidad),
+          })),
+        })),
+      );
       this._eventos.set(eventos);
       this._primerAnio.set(primera.data ? new Date(primera.data.creada).getFullYear() : new Date().getFullYear());
       await this.leerPorVencer();
@@ -462,6 +491,7 @@ export class DatosService {
     this._log.set([]);
     this._retiros.set([]);
     this._jornadas.set([]);
+    this._pedidosWeb.set([]);
     this._cierres.set({ dias: {}, anios: {} });
     this._config.set(CONFIG_VACIA);
     this._porVencer.set([]);
