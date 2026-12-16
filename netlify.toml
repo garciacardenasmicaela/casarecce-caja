@@ -1,0 +1,14 @@
+# Publicación en Netlify. La URL y la publishable key de Supabase se cargan como variables
+# del sitio (SUPABASE_URL y SUPABASE_KEY): scripts/crear-environment.mjs arma el environment.
+[build]
+  command = "npm run build"
+  publish = "dist/casarecce-caja/browser"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Angular maneja las rutas: cualquier dirección abre la app
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
