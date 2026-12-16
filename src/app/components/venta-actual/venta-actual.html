@@ -218,6 +218,11 @@
           <small class="muted">
             @if (v().pedidoId) {
               Se cargó lo que pidió. Su stock ya estaba reservado: no se descuenta dos veces.
+              @if (pedidoElegido(); as pe) {
+                @if (pe.total !== c().total) {
+                  <br /><b>Ojo:</b> en la web el pedido decía {{ pesosTxt(pe.total) }} (puede tener un descuento o un precio viejo).
+                }
+              }
             } @else {
               Elegilo así se usa lo que tenía reservado. Si no está en la lista, cobralo normal.
             }

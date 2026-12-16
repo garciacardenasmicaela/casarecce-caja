@@ -171,6 +171,14 @@ select pruebas.ok('no se pide más de lo que hay', (registrar_pedido(jsonb_build
   'items', jsonb_build_array(jsonb_build_object('producto_id', :'pid', 'cantidad', 999, 'precio', 6000)))) -> 'faltan') ->> 0 is not null);
 update pedidos set estado = 'cancelado' where nombre = 'Web Mucho';
 select pruebas.ok('cancelar devuelve lo reservado', (select stock from productos where id = :'pid') = :st0 - 2);
+select registrar_pedido(jsonb_build_object('nombre', 'Web Deshace', 'whatsapp', '3815550003', 'total', 6000, 'entrega', 'Retiro', 'pago', 'Efectivo',
+  'items', jsonb_build_array(jsonb_build_object('producto_id', :'pid', 'cantidad', 1, 'precio', 6000)))) as rp3 \gset
+select id as ped3 from pedidos where nombre = 'Web Deshace' \gset
+select registrar_venta(jsonb_build_object('items', jsonb_build_array(jsonb_build_object('producto_id', :'pid', 'cantidad', 1)),
+  'medio', 'efectivo', 'origen', 'web', 'pedido_id', :'ped3')) ->> 'id' as v3 \gset
+select deshacer_venta(:'v3') as dv \gset
+select pruebas.ok('deshacer la venta deja el pedido web para cobrar', (:'dv'::jsonb ->> 'ok')::boolean
+  and (select estado from pedidos where id = :'ped3') = 'confirmado' and (select stock from productos where id = :'pid') = :st0 - 2);
 select pruebas.ok('descuento con clave mal', registrar_venta(jsonb_build_object('items', jsonb_build_array(jsonb_build_object('producto_id', :'pid', 'cantidad', 1)), 'medio', 'efectivo', 'descuento_pct', 10, 'pin_dueno', '9999')) ->> 'motivo' = 'descuento_sin_autorizacion');
 select pruebas.ok('descuento con clave', (registrar_venta(jsonb_build_object('items', jsonb_build_array(jsonb_build_object('producto_id', :'pid', 'cantidad', 1)), 'medio', 'efectivo', 'descuento_pct', 10, 'pin_dueno', '1234')) ->> 'total')::numeric = 5400);
 select pruebas.ok('sin stock', registrar_venta(jsonb_build_object('items', jsonb_build_array(jsonb_build_object('producto_id', :'pid', 'cantidad', 999)), 'medio', 'efectivo')) ->> 'motivo' = 'sin_stock');
@@ -245,7 +253,7 @@ reset role;
 reset request.jwt.claim.sub;
 
 -- ---------- Tareas del servidor ----------
-select pruebas.ok('respaldo', (hacer_respaldo() ->> 'tablas')::int = 24);
+select pruebas.ok('respaldo', (hacer_respaldo() ->> 'tablas')::int = 27);
 select pruebas.ok('totales con retiros', (totales_periodo(dia_ar(now()), dia_ar(now()) + 1) ->> 'retiros')::numeric = 20000);
 select pruebas.ok('respaldo sin claves', not exists (select 1 from respaldos where datos ? 'caja_pines' or datos ? 'caja_whatsapp'));
 select pruebas.ok('número guardado con 549', (select numero from caja_whatsapp where id = 1) = '5493815550000');

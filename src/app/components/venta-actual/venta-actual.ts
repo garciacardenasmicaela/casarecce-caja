@@ -40,6 +40,7 @@ export class VentaActual {
   protected readonly pago2 = computed(() => this.c().pagos.find((p) => p.medio === this.v().medio2));
   protected readonly nombreMedio = (id: MedioId) => medio(id).nombre;
   protected readonly pesosTxt = pesos;
+  protected readonly pedidoElegido = computed(() => this.datos.pedidosWeb().find((x) => x.id === this.v().pedidoId));
   protected fechaPedido(t: number): string {
     return `${diaMes(t)} ${horaMinutos(t)}`;
   }
