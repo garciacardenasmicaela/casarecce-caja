@@ -12,3 +12,9 @@
   from = "/*"
   to = "/index.html"
   status = 200
+
+# La página de entrada nunca se guarda vieja en el navegador: al abrir o recargar, siempre trae la última versión.
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
