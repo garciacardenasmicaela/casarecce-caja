@@ -1,5 +1,7 @@
 # Casarecce Caja
 
+**🇪🇸 Español** · [🇬🇧 English](#-english)
+
 Sistema de caja, stock, recetas y producción para **Casarecce Dulces & Pastas** (Tucumán).
 Pensado para personas mayores: letra grande, pocos pasos y avisos claros.
 
@@ -90,3 +92,94 @@ e2e/                   Pruebas de punta a punta (Playwright)
 - **La plata en pesos enteros**: los precios de Argentina no usan centavos. Todas las cuentas usan enteros y porcentajes enteros, con la misma fórmula en la pantalla y en la base (`core/utils/dinero.ts` y `con_recargo()` en SQL). En la base, `numeric` es exacto y hay restricciones que rechazan decimales.
 - **La base decide**: precios, stock, recargo, descuento y permisos se vuelven a calcular en las funciones de PostgreSQL. La pantalla solo muestra.
 - **Accesibilidad**: foco atrapado en las ventanas y devuelto al cerrar, errores junto a cada campo y anunciados, contraste AA en textos y bordes de campos.
+
+---
+
+## 🇬🇧 English
+
+[🇪🇸 Español](#readme) · **🇬🇧 English**
+
+Point of sale, stock, recipes and production system for **Casarecce Dulces & Pastas** (Tucumán).
+Designed for older users: large text, few steps and clear messages.
+
+**Angular 20** (standalone components, signals, Reactive Forms) + **Supabase** (PostgreSQL with RLS and server-side functions).
+It shares the database with the store's website: products, prices and stock are the same.
+
+> Real project for a family business. Designed and developed by [Micaela García Cárdenas](https://github.com/garciacardenasmicaela).
+
+**Tech stack:** Angular 20 · TypeScript · Supabase (PostgreSQL, RLS, pg_cron, pg_net) · IndexedDB · node:test · Playwright · ESLint · Prettier · GitHub Actions
+
+### Features
+
+- **Checkout without confirmations**: after a sale, a large **Undo** button shows up for a few seconds (the sale is rebuilt so it can be fixed).
+- **POS**: cash (with change), bank transfer, QR or card (+10%), split payments, deposits; discounts with the owner's PIN; receipts via WhatsApp.
+- **Offline**: if the connection drops, the sale is saved on the computer (IndexedDB) and sent automatically when it comes back. It is never duplicated.
+- **Stock, recipes and production**: unit cost, margin, suggested price and shopping list. On production day it shows how much can be made with the ingredients on hand and what it costs.
+- **In-house preparations**: doughs and sauces with their own recipes; they are kept as ingredients and, if there isn't enough when producing, they are prepared on the spot. Their cost comes from their recipe.
+- **Cash withdrawals**: money taken out of the drawer (for example, at shift change) is recorded; the cash count and the daily closing take it into account.
+- **Products without a price**: they can't be sold at the POS and don't show up on the website until they get a price.
+- **History**: day, week, month or year, requested from the server by period, with a comparison sentence ("You're selling 12% more than at this point last month").
+- **Expiration dates**: shelf life per product; warns about expired items and items expiring soon (assuming older stock sells first).
+- **First steps**: a guide to load real data and delete the sample data; each step is checked off automatically.
+- **WhatsApp summary**: every night at 9:00 PM the owner gets sales, profit, what needs to be bought and what is about to expire (CallMeBot).
+- **Automatic closings**: the database closes the day at 00:01 (pg_cron), even if no computer is on.
+- **Security**: 4-digit PINs hashed and verified in the database; cashiers can't see costs or change prices (enforced by database rules, not the UI).
+- **Backups**: every night inside Supabase (7 days) and encrypted in GitHub Actions (30 days).
+
+### Getting started
+
+```bash
+npm install
+cp src/environments/environment.example.ts src/environments/environment.ts   # then fill in the URL and publishable key
+npm start                                                                      # http://localhost:4200
+```
+
+The database is built by running the scripts in `supabase/migrations/` in order (Supabase SQL Editor).
+
+### Real recipe book
+
+The shop's real recipe book (25 recipes, 7 of them in-house preparations) was loaded straight into the database with a script that is **not** in the repository, because it is business data. The script lives in `supabase/datos/`, which Git ignores.
+
+### Commands
+
+| Command          | What it does                                                    |
+| ---------------- | --------------------------------------------------------------- |
+| `npm start`      | Runs the POS in development mode                                |
+| `npm run build`  | Builds for production                                           |
+| `npm test`       | Unit tests (calculations, store, closings with a simulated date) |
+| `npm run e2e`    | End-to-end tests with Playwright (see `e2e/README.md`)          |
+| `npm run lint`   | Code and accessibility rules (ESLint + angular-eslint)          |
+| `npm run format` | Formats the code (Prettier)                                     |
+
+GitHub Actions runs formatting, lint, tests and the build on every change (`.github/workflows/ci.yml`).
+
+### Project structure
+
+```
+src/app/
+  core/
+    models.ts          Types (events split by type: sale, payment, production, purchase…)
+    calculos.ts        Calculations as pure functions (sale, change, deposit, margins, totals)
+    utils/             Money in whole pesos, dates, formats, validators
+    guards/            Role-based permissions
+  services/
+    datos.service.ts   Signals-based store: products, ingredients, recipes, transactions, closings…
+    historial.service  Requests the period being viewed from the server
+    cola.service.ts    Offline sales (IndexedDB)
+    caja.service.ts    The sale being built and the payment
+  components/          Reusable pieces and dialogs (forms)
+  pages/               One folder per screen
+  layout/              Shell, connection status and user selection
+src/styles/            Global styles by topic (each component also has its own encapsulated styles)
+supabase/
+  migrations/          Tables, security, functions, closings, offline sales, daily backup
+  tests/               Database tests with a local PostgreSQL
+test/                  Unit tests (node:test, no extra dependencies)
+e2e/                   End-to-end tests (Playwright)
+```
+
+### Design decisions
+
+- **Money in whole pesos**: Argentine prices don't use cents. All calculations use integers and whole percentages, with the same formula in the UI and in the database (`core/utils/dinero.ts` and `con_recargo()` in SQL). In the database, `numeric` is exact and constraints reject decimals.
+- **The database decides**: prices, stock, surcharge, discount and permissions are recalculated in PostgreSQL functions. The UI only displays them.
+- **Accessibility**: focus is trapped in dialogs and returned on close, errors are shown next to each field and announced, and text and field borders meet AA contrast.
